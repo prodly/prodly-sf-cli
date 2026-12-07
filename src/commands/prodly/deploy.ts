@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import {
   constructApexTestClasses,
   constructQueryFilter,
@@ -32,7 +33,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
       summary: prodlyMessages.getMessage('apexTestClassesFlagDescription'),
       dependsOn: ['test-option'],
     }),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'target-org': Flags.requiredOrg(),
     'test-option': Flags.string({
       char: 'r',
@@ -135,7 +136,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     // 1. Source and destination instance params are provided, deploy from source to destination instance
     // 2. Source instance and dx org param are provided, deploy from source instance to dx org instance
     // 3. Destination instance and dx org param are provided, deploy from dx org instance to destination instance
-    // 4. Only dx org param is provided, deploy from devhub/control org to the destination instance.
+    // 4. Only dx org param is provided, deploy from the control org to the destination instance.
     //
     // Any auto managed instances, and its associated auto created connections, will only contain a short lived refresh token
     // This means that for any subsequent deployments the refresh token needs to be updated with the latest
@@ -198,7 +199,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
         sourceInstanceId = managedInstance.id;
       }
     } else {
-      // Source is the dev hub/control org
+      // Source is the control org
       this.log(
         `Source and Destination not specified, setting hub as the source, org ID: ${
           hubConn.getAuthInfoFields().orgId ?? ''
@@ -209,7 +210,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
       this.log(`Retrieved managed instance ID for the control org: ${managedInstance?.id ?? ''}`);
 
       if (!managedInstance) {
-        throw new SfError('No managed instance found for the devhub/control org.');
+        throw new SfError('No managed instance found for the control org.');
       }
 
       sourceInstanceId = managedInstance.id;

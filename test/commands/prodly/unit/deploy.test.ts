@@ -19,7 +19,7 @@ describe('prodly:deploy', () => {
       await ProdlyDeploy.run(['--target-org', 'test']);
     } catch (error) {
       if (error instanceof SfError) {
-        expect(error.message).to.include('No default dev hub found');
+        expect(error.message).to.include('No default control org found');
       }
     }
   });

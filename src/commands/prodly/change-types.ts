@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { getChangeType, getChangeTypes } from '../../services/change-types.js';
 import { postInstances } from '../../services/manage-instances.js';
 import { JSONObject } from '../../types/generic.js';
@@ -16,7 +17,7 @@ export default class ProdlyChangeTypes extends SfCommand<JSONObject> {
 
   public static readonly flags = {
     'api-version': Flags.orgApiVersion(),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(prodlyMessages.getMessage('changeTypesControlOrgFlagSummary')),
     id: Flags.string({ char: 't', summary: prodlyMessages.getMessage('changeTypeIdFlagDescription') }),
     list: Flags.boolean({ char: 'l', summary: prodlyMessages.getMessage('listChangeTypesFlagDescription') }),
     create: Flags.boolean({ char: 'c', summary: prodlyMessages.getMessage('createFromChangeTypeFlagDescription') }),
@@ -46,6 +47,15 @@ export default class ProdlyChangeTypes extends SfCommand<JSONObject> {
     }
 
     const hubOrg = flags['target-dev-hub'];
+
+    // Creating a scratch org is the only path that still requires the control org to be a Dev Hub.
+    if (create && !(await hubOrg.determineIfDevHubOrg())) {
+      throw new SfError(
+        prodlyMessages.getMessage('errorCreateRequiresDevHub', [hubOrg.getUsername()]),
+        'NotADevHubError'
+      );
+    }
+
     const hubConn = hubOrg.getConnection(flags['api-version']);
 
     if (list) {

@@ -1,5 +1,6 @@
 import { Messages } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { getJob } from '../../services/jobs.js';
 import { Job } from '../../types/prodly.js';
 
@@ -17,7 +18,7 @@ export default class ProdlyJobs extends SfCommand<JobsResult> {
   public static readonly examples = commandMessages.getMessages('examples');
 
   public static readonly flags = {
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     job: Flags.string({
       char: 'j',
       required: true,

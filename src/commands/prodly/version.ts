@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import {
   getManagedInstance,
   getManagedInstances,
@@ -28,7 +29,7 @@ export default class ProdlyVersion extends SfCommand<JSONObject> {
       char: 's',
       required: false,
     }),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'target-org': Flags.requiredOrg(),
     instance: Flags.string({
       summary: prodlyMessages.getMessage('instanceFlagDescription'),
