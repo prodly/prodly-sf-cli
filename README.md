@@ -93,14 +93,14 @@ USAGE
     <value>] [-u <value>]
 
 FLAGS
-  -c, --create                  create a scratch org from a change type
+  -c, --create                  create a scratch org from a change type; the control org must be a Dev Hub
   -l, --list                    list all change types or specific change type
   -n, --name=<value>            name to use for the scratch org
   -t, --id=<value>              change type ID
   -u, --username=<value>        username to use for the scratch org
   -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
-                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
-                                configuration variable is already set.
+                                `--control-org`. It has to be a Dev Hub only when using `--create`. Not required if the
+                                `target-dev-hub` configuration variable is already set.
       --api-version=<value>     Override the api version used for api requests made by this command
 
 GLOBAL FLAGS

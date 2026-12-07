@@ -17,7 +17,7 @@ export default class ProdlyChangeTypes extends SfCommand<JSONObject> {
 
   public static readonly flags = {
     'api-version': Flags.orgApiVersion(),
-    'target-dev-hub': controlOrgFlag(),
+    'target-dev-hub': controlOrgFlag(prodlyMessages.getMessage('changeTypesControlOrgFlagSummary')),
     id: Flags.string({ char: 't', summary: prodlyMessages.getMessage('changeTypeIdFlagDescription') }),
     list: Flags.boolean({ char: 'l', summary: prodlyMessages.getMessage('listChangeTypesFlagDescription') }),
     create: Flags.boolean({ char: 'c', summary: prodlyMessages.getMessage('createFromChangeTypeFlagDescription') }),

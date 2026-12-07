@@ -17,12 +17,16 @@ const getDefaultControlOrg = async (): Promise<string | undefined> => {
  * Keeps the `--target-dev-hub` / `-v` flag and its `target-dev-hub` config default,
  * but accepts any authorized org: the control org does not have to be a Dev Hub.
  * `--control-org` is an alias for the same flag.
+ *
+ * @param summary help text to use instead of the default, for a command with extra requirements
  */
-export const controlOrgFlag = (): Interfaces.OptionFlag<Org> =>
+export const controlOrgFlag = (
+  summary = prodlyMessages.getMessage('controlOrgFlagSummary')
+): Interfaces.OptionFlag<Org> =>
   Flags.requiredOrg({
     char: 'v',
     aliases: ['control-org'],
-    summary: prodlyMessages.getMessage('controlOrgFlagSummary'),
+    summary,
     default: async () => {
       const aliasOrUsername = await getDefaultControlOrg();
       if (!aliasOrUsername) {

@@ -14,6 +14,15 @@ describe('prodly:change-types', () => {
     $$.restore();
   });
 
+  it('says in its help that --create needs the control org to be a Dev Hub', () => {
+    const controlOrgSummary = ProdlyChangeTypes.flags['target-dev-hub'].summary ?? '';
+    const createSummary = ProdlyChangeTypes.flags.create.summary ?? '';
+
+    expect(controlOrgSummary).to.include('Dev Hub only when using `--create`');
+    expect(controlOrgSummary).to.not.include('It does not have to be a Dev Hub');
+    expect(createSummary).to.include('Dev Hub');
+  });
+
   it('should throw an error when target dev hub is not provided', async () => {
     try {
       await ProdlyChangeTypes.run([]);
