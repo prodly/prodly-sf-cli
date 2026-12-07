@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import {
   constructApexTestClasses,
   constructQueryFilter,
@@ -35,7 +36,7 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       dependsOn: ['metadata-quick-select-components-to-delete'],
       options: DESTRUCTIVE_CHANGES_ORDERS,
     })(),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'target-org': Flags.requiredOrg(),
     'test-option': Flags.string({
       char: 'r',
@@ -175,7 +176,7 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       mangedInstanceId = instanceFlag;
     } else {
       // Retrieve the managed instance associated with target org
-      // DevHub control org is never used as the default
+      // The control org is never used as the default
       const managedInstance = await getManagedInstance({ orgId: org.getOrgId(), hubConn, print });
       if (!managedInstance) {
         throw new SfError(prodlyMessages.getMessage('errorManagedInstaceNotFound'));

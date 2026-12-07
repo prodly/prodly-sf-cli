@@ -62,7 +62,8 @@ USAGE
 
 FLAGS
   -l, --list                    (required) list all branch folders
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
       --api-version=<value>     Override the api version used for api requests made by this command
 
@@ -80,7 +81,7 @@ EXAMPLES
   Lists all branch folders
 ```
 
-_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/branch-folders.ts)_
+_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/branch-folders.ts)_
 
 ## `sf prodly change-types`
 
@@ -97,7 +98,8 @@ FLAGS
   -n, --name=<value>            name to use for the scratch org
   -t, --id=<value>              change type ID
   -u, --username=<value>        username to use for the scratch org
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
       --api-version=<value>     Override the api version used for api requests made by this command
 
@@ -121,7 +123,7 @@ EXAMPLES
   Creates a scratch org based on a change type
 ```
 
-_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/change-types.ts)_
+_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/change-types.ts)_
 
 ## `sf prodly checkin`
 
@@ -129,8 +131,8 @@ prodly:checkin command
 
 ```
 USAGE
-  $ sf prodly checkin -v <value> -o <value> -c <value> [--json] [--flags-dir <value>] [-f <value>] [--metadata-folder
-    <value>] [-m <value>] [-b <value>] [-q <value> -t <value>] [-i <value>] [-z <value>] [-p <value>]
+  $ sf prodly checkin -v <value> -o <value> -c <value> [--json] [--flags-dir <value>] [-f <value>]
+    [--metadata-folder <value>] [-m <value>] [-b <value>] [-q <value> -t <value>] [-i <value>] [-z <value>] [-p <value>]
 
 FLAGS
   -b, --branch=<value>                            branch name for deployment
@@ -144,8 +146,10 @@ FLAGS
   -p, --plan=<value>                              name or record ID of the deployment plan to deploy
   -q, --filter=<value>                            query filter override for a data set deployment
   -t, --dataset=<value>                           name or record ID of the data set to deploy
-  -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
-                                                  `target-dev-hub` configuration variable is already set.
+  -v, --target-dev-hub=<value>                    (required) Username or alias of the Prodly control org. Can also be
+                                                  passed as `--control-org`. It does not have to be a Dev Hub. Not
+                                                  required if the `target-dev-hub` configuration variable is already
+                                                  set.
   -z, --notes=<value>                             notes for the deployment
       --metadata-folder=<value>                   metadata branch folder id to use
 
@@ -161,18 +165,18 @@ DESCRIPTION
 EXAMPLES
   $ sf prodly:checkin --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
   Save managed data to the branch associated with the managed instance identified by the target username.
-  The instance should be managed by the Prodly account associated with the provided DevHub control org.
+  The instance should be managed by the Prodly account associated with the provided control org.
 
   $ sf prodly:checkin --target-org test-utxac7gbati9@example.com
   Save managed data to the branch associated with the managed instance identified by the target username.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 
   $ sf prodly:checkin -i f50616b6-57b1-4941-802f-ee0e2506f217
   Save managed data to the branch associated with the managed instance identified by the provided ID.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 ```
 
-_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkin.ts)_
+_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/checkin.ts)_
 
 ## `sf prodly checkout`
 
@@ -234,8 +238,8 @@ FLAGS
       name or record ID of the data set to deploy
 
   -v, --target-dev-hub=<value>
-      (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is
-      already set.
+      (required) Username or alias of the Prodly control org. Can also be passed as `--control-org`. It does not have to
+      be a Dev Hub. Not required if the `target-dev-hub` configuration variable is already set.
 
   -z, --notes=<value>
       notes for the deployment
@@ -265,22 +269,22 @@ DESCRIPTION
 EXAMPLES
   $ sf prodly:checkout --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
   Deploy managed data to the managed instance identified by the target org from the associated branch.
-  The instance should be managed by the Prodly account associated with the provided DevHub control org.
+  The instance should be managed by the Prodly account associated with the provided control org.
 
   $ sf prodly:checkout --target-org test-utxac7gbati9@example.com
   Deploy managed data to the managed instance org identified by the target username from the associated branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 
   $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217
   Deploy managed data to the managed instance org from the associated branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 
   $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Remove old classes" --metadata-quick-select-components-to-delete '[{"type":"ApexClass","ids":["OldClass"]}]' --destructive-changes-order post
   Delete metadata from the managed instance org, after deploying any other quick select components.
   Members already missing from the org are skipped. The metadata destructive changes setting must be enabled in Prodly.
 ```
 
-_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkout.ts)_
+_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/checkout.ts)_
 
 ## `sf prodly deploy`
 
@@ -313,8 +317,10 @@ FLAGS
                                                   <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
   -s, --source=<value>                            source managed instance ID
   -t, --dataset=<value>                           name or record ID of the data set to deploy
-  -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
-                                                  `target-dev-hub` configuration variable is already set.
+  -v, --target-dev-hub=<value>                    (required) Username or alias of the Prodly control org. Can also be
+                                                  passed as `--control-org`. It does not have to be a Dev Hub. Not
+                                                  required if the `target-dev-hub` configuration variable is already
+                                                  set.
   -z, --notes=<value>                             notes for the deployment
       --[no-]metadata-rollback-on-failure         roll back all metadata changes if any component fails to deploy.
                                                   Defaults to true; use --no-metadata-rollback-on-failure to keep the
@@ -332,19 +338,19 @@ DESCRIPTION
 
 EXAMPLES
   $ sf prodly:deploy -n scratchorg --target-org FixesScratchOrg -v MainDevHub
-  Command output... deploying from the dev hub, the control org, to the scratch org, auto managed with provided name.
+  Command output... deploying from the control org to the scratch org, auto managed with provided name.
 
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Command output... deploying from the dev hub, the control org, to the scratch org. Long param names.
+  Command output... deploying from the control org to the scratch org. Long param names.
 
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com -v jsmith@acme.com -d "UAT Sandbox Connection"
-  Command output... deploying from the scratch org to the UAT sandbox, using the named connection record in the dev hub, control org.
+  Command output... deploying from the scratch org to the UAT sandbox, using the named connection record in the control org.
 
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com --source "UAT Sandbox Connection"
-  Command output... deploying to the scratch org from the UAT sandbox, using the named connection record in the dev hub, control org. Long param names.
+  Command output... deploying to the scratch org from the UAT sandbox, using the named connection record in the control org. Long param names.
 ```
 
-_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/deploy.ts)_
+_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/deploy.ts)_
 
 ## `sf prodly jobs`
 
@@ -356,7 +362,8 @@ USAGE
 
 FLAGS
   -j, --job=<value>             (required) Prodly Job ID
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
 
 GLOBAL FLAGS
@@ -373,7 +380,7 @@ EXAMPLES
   Print the job status for the provided job Id.
 ```
 
-_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/jobs.ts)_
+_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/jobs.ts)_
 
 ## `sf prodly manage`
 
@@ -397,7 +404,8 @@ FLAGS
                                 data
   -r, --refresh                 refresh the org ID of a managed instance after a sandbox refresh
   -s, --version                 version the new managed instance, branch created and data deployed to the org
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
   -x, --unmanage                unmanage the specified instance
 
@@ -413,19 +421,19 @@ DESCRIPTION
 
 EXAMPLES
   $ sf prodly:manage -l -p
-  List and print all of the managed instances for the Prodly account associated with the default DevHub control org.
+  List and print all of the managed instances for the Prodly account associated with the default control org.
 
   $ sf prodly:manage -m --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Manage the org associated with the target username under the Prodly account associated with the provided DevHub control org.
+  Manage the org associated with the target username under the Prodly account associated with the provided control org.
 
   $ sf prodly:manage -m --target-org test-utxac7gbati9@example.com -n dev7sbx
-  Manage and version the org associated with the target username under the Prodly account associated with the default DevHub control org.
+  Manage and version the org associated with the target username under the Prodly account associated with the default control org.
 
   $ sf prodly:manage -r -i e1738072-f9fd-4d6a-8278-35fde79c85a9
   Refresh the managed instance org ID after a sandbox has been refreshed.
 ```
 
-_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/manage.ts)_
+_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/manage.ts)_
 
 ## `sf prodly releases`
 
@@ -443,7 +451,8 @@ FLAGS
   -l, --list                    list all releases
   -n, --validation              perform a data/metadata validation
   -r, --release-id=<value>      release Id to deploy
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
       --api-version=<value>     Override the api version used for api requests made by this command
 
@@ -462,10 +471,10 @@ EXAMPLES
 
   $ sf prodly:releases --target-dev-hub jsmith@acme.com -d -i "f50616b6-57b1-4941-802f-ee0e2506f217" -r "a5H6e0000024xKUEAY"
   Creates a release given a release id and a destination instance id
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 ```
 
-_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/releases.ts)_
+_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/releases.ts)_
 
 ## `sf prodly version`
 
@@ -483,7 +492,8 @@ FLAGS
   -o, --target-org=<value>      (required) Username or alias of the target org. Not required if the `target-org`
                                 configuration variable is already set.
   -s, --source-branch=<value>   the version control branch or the base for the new branch (if provided)
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
+  -v, --target-dev-hub=<value>  (required) Username or alias of the Prodly control org. Can also be passed as
+                                `--control-org`. It does not have to be a Dev Hub. Not required if the `target-dev-hub`
                                 configuration variable is already set.
   -x, --unlink                  unlink the branch from the managed instance
 
@@ -499,18 +509,18 @@ DESCRIPTION
 EXAMPLES
   $ sf prodly:version -s main
   Add version control to the managed instance identified by the target org. Use the "main" branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 
   $ sf prodly:version -s main -b cli-branch -i f50616b6-57b1-4941-802f-ee0e2506f217
   Add version control to the managed instance identified by the provided ID. Use the "main" branch as a base for a new branch called "cli-branch"
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 
   $ sf prodly:version -x -i f50616b6-57b1-4941-802f-ee0e2506f217
   Remove version control from the managed instance identified by the provided ID.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  The instance should be managed by the Prodly account associated with the default control org.
 ```
 
-_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/version.ts)_
+_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.9.0/src/commands/prodly/version.ts)_
 
 <!-- commandsstop -->
 
