@@ -138,11 +138,37 @@ describe('prodly:deploy', () => {
     }
   });
 
+  it('should throw an error when validation-id flag is provided with the simulation flag', async () => {
+    let caught: unknown;
+    try {
+      await ProdlyDeploy.run([
+        '--target-org',
+        'test',
+        '--target-dev-hub',
+        'test',
+        '--name',
+        'test',
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+        '--simulation',
+        '--validation-id',
+        '0Af5g00000ABCDEFGH',
+      ]);
+    } catch (error) {
+      caught = error;
+    }
+    expect((caught as Error).message).to.include(
+      '--simulation=true cannot also be provided when using --validation-id'
+    );
+  });
+
   describe('deploy request', () => {
     const testOrg = new MockTestOrgData();
     const hubOrg = new MockTestOrgData();
     hubOrg.makeDevHub();
-    let deployBody: { metadata: Record<string, unknown> } | undefined;
+    let deployBody:
+      | { fallbackToStandardDeployment?: boolean; metadata: Record<string, unknown>; validationId?: string }
+      | undefined;
 
     const runDeploy = (flags: string[]): Promise<unknown> =>
       ProdlyDeploy.run([
@@ -184,6 +210,76 @@ describe('prodly:deploy', () => {
       await runDeploy(['--no-metadata-rollback-on-failure']);
 
       expect(deployBody?.metadata).to.have.property('metadataRollbackOnFailure', false);
+    });
+
+    it('does not send a validation ID when none is given', async () => {
+      await runDeploy([]);
+
+      expect(deployBody).to.not.have.property('validationId');
+      expect(deployBody).to.not.have.property('fallbackToStandardDeployment');
+    });
+
+    it('sends the validation ID at the top level of the request', async () => {
+      const result = await runDeploy(['--validation-id', ' 0Af5g00000ABCDEFGH ']);
+
+      expect(result).to.deep.equal({ jobId: 'job-1', message: 'Deployment launched' });
+      expect(deployBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
+      expect(deployBody?.metadata).to.have.property('validation', false);
+      expect(deployBody).to.not.have.property('fallbackToStandardDeployment');
+    });
+
+    it('asks for a fallback to a standard deployment with --fallback-to-standard-deployment', async () => {
+      await runDeploy(['--validation-id', '0Af5g00000ABCDEFGH', '--fallback-to-standard-deployment']);
+
+      expect(deployBody?.fallbackToStandardDeployment).to.equal(true);
+    });
+
+    it('rejects --fallback-to-standard-deployment without a validation ID', async () => {
+      let caught: unknown;
+      try {
+        await runDeploy(['--fallback-to-standard-deployment']);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.include(
+        'All of the following must be provided when using --fallback-to-standard-deployment: --validation-id'
+      );
+      expect(deployBody).to.equal(undefined);
+    });
+
+    it('rejects a validation ID that is not a Salesforce deployment ID', async () => {
+      let caught: unknown;
+      try {
+        await runDeploy(['--validation-id', 'not-an-id']);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.include('Invalid format for validation-id flag');
+      expect(deployBody).to.equal(undefined);
+    });
+
+    it('rejects a validation ID without metadata quick select components', async () => {
+      let caught: unknown;
+      try {
+        await ProdlyDeploy.run([
+          '--target-org',
+          testOrg.username,
+          '--target-dev-hub',
+          hubOrg.username,
+          '--name',
+          'CI deployment',
+          '--dataset',
+          'test',
+          '--validation-id',
+          '0Af5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.equal(
+        'The validation-id flag requires the metadata quick select components that were validated.'
+      );
+      expect(deployBody).to.equal(undefined);
     });
   });
 });

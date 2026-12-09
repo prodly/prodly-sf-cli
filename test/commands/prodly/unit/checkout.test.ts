@@ -169,11 +169,44 @@ describe('prodly:checkout', () => {
     );
   });
 
+  it('should throw an error when validation-id flag is provided with the simulation flag', async () => {
+    let caught: unknown;
+    try {
+      await ProdlyCheckout.run([
+        '--target-org',
+        'test',
+        '--target-dev-hub',
+        'test',
+        '--name',
+        'test',
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+        '--simulation',
+        '--validation-id',
+        '0Af5g00000ABCDEFGH',
+      ]);
+    } catch (error) {
+      caught = error;
+    }
+    expect((caught as Error).message).to.include(
+      '--simulation=true cannot also be provided when using --validation-id'
+    );
+  });
+
   describe('checkout request', () => {
     const testOrg = new MockTestOrgData();
     const hubOrg = new MockTestOrgData();
     hubOrg.makeDevHub();
-    let checkoutBody: { dataFolder?: string; metadata: Record<string, unknown>; metadataFolder?: string } | undefined;
+    let checkoutBody:
+      | {
+          dataFolder?: string;
+          metadata: Record<string, unknown>;
+          metadataFolder?: string;
+          validation?: boolean;
+          validationId?: string;
+          fallbackToStandardDeployment?: boolean;
+        }
+      | undefined;
 
     const runCheckout = (flags: string[]): Promise<unknown> =>
       ProdlyCheckout.run([
@@ -348,6 +381,114 @@ describe('prodly:checkout', () => {
       }
       expect((caught as Error).message).to.include(
         'Invalid JSON format for metadata-quick-select-components-to-delete flag'
+      );
+      expect(checkoutBody).to.equal(undefined);
+    });
+
+    it('does not send a validation ID when none is given', async () => {
+      await runCheckout(['--metadata-quick-select-components', '[{"type":"ApexClass","ids":["Foo"]}]']);
+
+      expect(checkoutBody).to.not.have.property('validationId');
+      expect(checkoutBody).to.not.have.property('fallbackToStandardDeployment');
+    });
+
+    it('sends the validation ID at the top level of the request', async () => {
+      const result = await runCheckout([
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+        '--test-option',
+        'RunSpecifiedTests',
+        '--apex-test-classes',
+        'FooTest',
+        '--validation-id',
+        ' 0Af5g00000ABCDEFGH ',
+      ]);
+
+      expect(result).to.deep.equal({ jobId: 'job-1', message: 'Checkout launched' });
+      expect(checkoutBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
+      expect(checkoutBody?.validation).to.equal(false);
+      expect(checkoutBody).to.not.have.property('fallbackToStandardDeployment');
+      expect(checkoutBody?.metadata).to.deep.equal({
+        apexTestClasses: ['FooTest'],
+        metadataRollbackOnFailure: true,
+        quickDeploymentComponents: [{ type: 'ApexClass', ids: ['Foo'] }],
+        testLevel: 'RunSpecifiedTests',
+      });
+    });
+
+    it('asks for a fallback to a standard deployment with --fallback-to-standard-deployment', async () => {
+      await runCheckout([
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+        '--validation-id',
+        '0Af5g00000ABCDEFGH',
+        '--fallback-to-standard-deployment',
+      ]);
+
+      expect(checkoutBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
+      expect(checkoutBody?.fallbackToStandardDeployment).to.equal(true);
+    });
+
+    it('rejects --fallback-to-standard-deployment without a validation ID', async () => {
+      let caught: unknown;
+      try {
+        await runCheckout([
+          '--metadata-quick-select-components',
+          '[{"type":"ApexClass","ids":["Foo"]}]',
+          '--fallback-to-standard-deployment',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.include(
+        'All of the following must be provided when using --fallback-to-standard-deployment: --validation-id'
+      );
+      expect(checkoutBody).to.equal(undefined);
+    });
+
+    it('sends the validation ID with only components to delete', async () => {
+      await runCheckout([
+        '--metadata-quick-select-components-to-delete',
+        '[{"type":"ApexClass","ids":["OldClass"]}]',
+        '--validation-id',
+        '0Af5g00000ABCDEFGH',
+      ]);
+
+      expect(checkoutBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
+    });
+
+    it('rejects a validation ID that is not a Salesforce deployment ID', async () => {
+      let caught: unknown;
+      try {
+        await runCheckout([
+          '--metadata-quick-select-components',
+          '[{"type":"ApexClass","ids":["Foo"]}]',
+          '--validation-id',
+          'a1B5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.include('Invalid format for validation-id flag');
+      expect(checkoutBody).to.equal(undefined);
+    });
+
+    it('rejects a validation ID without metadata quick select components', async () => {
+      let caught: unknown;
+      try {
+        await runCheckout([
+          '--dataset',
+          'test',
+          '--metadata-quick-select-components-to-delete',
+          '[]',
+          '--validation-id',
+          '0Af5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.equal(
+        'The validation-id flag requires the metadata quick select components that were validated.'
       );
       expect(checkoutBody).to.equal(undefined);
     });
