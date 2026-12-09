@@ -281,5 +281,31 @@ describe('prodly:deploy', () => {
       );
       expect(deployBody).to.equal(undefined);
     });
+
+    it('rejects a validation ID with an empty list of metadata quick select components', async () => {
+      let caught: unknown;
+      try {
+        await ProdlyDeploy.run([
+          '--target-org',
+          testOrg.username,
+          '--target-dev-hub',
+          hubOrg.username,
+          '--name',
+          'CI deployment',
+          '--dataset',
+          'test',
+          '--metadata-quick-select-components',
+          '[]',
+          '--validation-id',
+          '0Af5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.equal(
+        'The validation-id flag requires the metadata quick select components that were validated.'
+      );
+      expect(deployBody).to.equal(undefined);
+    });
   });
 });

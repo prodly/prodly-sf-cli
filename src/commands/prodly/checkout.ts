@@ -139,7 +139,8 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
 
     const validationId = constructValidationId(
       flags['validation-id'],
-      hasMetadataQuickSelectComponents || hasMetadataQuickSelectComponentsToDelete
+      constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponentsToDelete
     );
 
     if (datasetFlag && planFlag) {

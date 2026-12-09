@@ -86,10 +86,11 @@ const constructQuickDeploymentComponentsToDelete = (
 
 // The Salesforce ID of an earlier validation to quick deploy. A given flag must hold a valid ID, even when blank,
 // so that a pipeline that meant to quick deploy does not silently run a full deployment with tests.
-// The backend quick deploys it on the Quick Select path, so the request must carry the validated components.
+// The backend quick deploys it on the Quick Select path, so the request must carry the validated components:
+// at least one of the parsed component lists (to deploy or to delete) must be nonempty.
 const constructValidationId = (
   validationIdFlag: string | undefined,
-  hasQuickSelectComponents: boolean
+  ...quickSelectComponentLists: Array<QuickDeploymentComponent[] | undefined>
 ): string | undefined => {
   if (validationIdFlag === undefined) return undefined;
   const validationId = validationIdFlag.trim();
@@ -98,7 +99,7 @@ const constructValidationId = (
       `Invalid format for validation-id flag: '${validationIdFlag}' is not a Salesforce deployment ID. It starts with 0Af and has 15 or 18 characters.`
     );
   }
-  if (!hasQuickSelectComponents) {
+  if (!quickSelectComponentLists.some((components) => components?.length)) {
     throw new SfError('The validation-id flag requires the metadata quick select components that were validated.');
   }
   return validationId;

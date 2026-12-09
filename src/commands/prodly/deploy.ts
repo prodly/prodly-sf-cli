@@ -129,7 +129,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
 
     const validationId = constructValidationId(
       flags['validation-id'],
-      Boolean(metadataQuickSelectComponentsFlag?.trim())
+      constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag)
     );
 
     // Dataset and plan are always mutually exclusive

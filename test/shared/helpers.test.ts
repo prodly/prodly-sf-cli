@@ -52,19 +52,21 @@ describe('constructQuickDeploymentComponentsToDelete', () => {
 });
 
 describe('constructValidationId', () => {
+  const components = [{ type: 'ApexClass', ids: ['01p000000000001AAA'] }];
+
   it('returns undefined when no validation ID is given', () => {
-    expect(constructValidationId(undefined, false)).to.equal(undefined);
+    expect(constructValidationId(undefined)).to.equal(undefined);
   });
 
   it('accepts 15 and 18 character Salesforce deployment IDs and trims them', () => {
-    expect(constructValidationId('0Af5g00000ABCDEFGH', true)).to.equal('0Af5g00000ABCDEFGH');
-    expect(constructValidationId('0Af5g00000ABCDE', true)).to.equal('0Af5g00000ABCDE');
-    expect(constructValidationId(' 0Af5g00000ABCDEFGH\n', true)).to.equal('0Af5g00000ABCDEFGH');
+    expect(constructValidationId('0Af5g00000ABCDEFGH', components)).to.equal('0Af5g00000ABCDEFGH');
+    expect(constructValidationId('0Af5g00000ABCDE', components)).to.equal('0Af5g00000ABCDE');
+    expect(constructValidationId(' 0Af5g00000ABCDEFGH\n', components)).to.equal('0Af5g00000ABCDEFGH');
   });
 
   it('rejects a blank value or an ID that is not a deployment ID', () => {
     for (const value of ['', '  ', '0Af5g00000ABCD', '0Af5g00000ABCDEFG', '00D5g00000ABCDEFGH', '0Af5g00000ABCDEF-H']) {
-      expect(() => constructValidationId(value, true), value).to.throw(
+      expect(() => constructValidationId(value, components), value).to.throw(
         SfError,
         /^Invalid format for validation-id flag: .* is not a Salesforce deployment ID/
       );
@@ -72,9 +74,16 @@ describe('constructValidationId', () => {
   });
 
   it('rejects a validation ID without metadata quick select components', () => {
-    expect(() => constructValidationId('0Af5g00000ABCDEFGH', false)).to.throw(
-      SfError,
-      'The validation-id flag requires the metadata quick select components that were validated.'
-    );
+    for (const lists of [[], [undefined], [[]], [[], undefined], [[], []]]) {
+      expect(() => constructValidationId('0Af5g00000ABCDEFGH', ...lists), JSON.stringify(lists)).to.throw(
+        SfError,
+        'The validation-id flag requires the metadata quick select components that were validated.'
+      );
+    }
+  });
+
+  it('accepts a validation ID when any component list is nonempty', () => {
+    expect(constructValidationId('0Af5g00000ABCDEFGH', [], components)).to.equal('0Af5g00000ABCDEFGH');
+    expect(constructValidationId('0Af5g00000ABCDEFGH', undefined, components)).to.equal('0Af5g00000ABCDEFGH');
   });
 });
