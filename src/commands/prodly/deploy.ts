@@ -5,6 +5,7 @@ import {
   constructApexTestClasses,
   constructQueryFilter,
   constructQuickDeploymentComponents,
+  constructValidationId,
 } from '../../helpers/index.js';
 import { createConnection, getConnectionId, updateConnection } from '../../services/connections.js';
 import { getManagedInstance, manageInstance } from '../../services/manage-instances.js';
@@ -73,6 +74,16 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     }),
     simulation: Flags.boolean({ char: 'l', summary: prodlyMessages.getMessage('simulationFlagDescription') }),
     source: Flags.string({ char: 's', summary: prodlyMessages.getMessage('sourceFlagDescription') }),
+    'validation-id': Flags.string({
+      summary: prodlyMessages.getMessage('validationIdFlagDescription'),
+      description: prodlyMessages.getMessage('validationIdFlagLongDescription'),
+      exclusive: ['simulation'],
+    }),
+    'fallback-to-standard-deployment': Flags.boolean({
+      summary: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagDescription'),
+      description: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagLongDescription'),
+      dependsOn: ['validation-id'],
+    }),
   };
 
   public async run(): Promise<JSONObject> {
@@ -108,6 +119,8 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     this.log('Test option flag: ' + testOptionFlag);
     this.log('Apex test classes flag: ' + apexTestClassesFlag);
     this.log('Metadata rollback on failure flag: ' + flags['metadata-rollback-on-failure']);
+    this.log('Validation ID flag: ' + flags['validation-id']);
+    this.log('Fallback to standard deployment flag: ' + flags['fallback-to-standard-deployment']);
 
     const hasMetadataQuickSelectComponents = metadataQuickSelectComponentsFlag !== undefined;
 
@@ -115,6 +128,9 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     if (!hasMetadataQuickSelectComponents && !datasetFlag && !planFlag) {
       throw new SfError(prodlyMessages.getMessage('errorNoDatasetAndPlanFlags', []));
     }
+
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag);
+    const validationId = constructValidationId(flags['validation-id'], quickDeploymentComponents);
 
     // Dataset and plan are always mutually exclusive
     if (datasetFlag && planFlag) {
@@ -308,10 +324,12 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
       hubConn,
       metadataRollbackOnFailure: flags['metadata-rollback-on-failure'],
       queryFilter: queryFilterFlag,
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag),
+      quickDeploymentComponents,
       simulation: simulationFlag,
       sourceInstanceId,
       testLevel: testOptionFlag as TTestOption,
+      validationId,
+      fallbackToStandardDeployment: flags['fallback-to-standard-deployment'],
     });
 
     this.log(`Deployment launched with Job ID: ${jobId}`);
@@ -335,6 +353,8 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     simulation,
     sourceInstanceId,
     testLevel,
+    validationId,
+    fallbackToStandardDeployment,
   }: DeployOptions): Promise<string> {
     this.log('Invoking deployment.');
 
@@ -370,6 +390,9 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
           }
         : {},
       source: sourceOptions,
+      validationId,
+      // Sent only when asked for, so the backend keeps its default of failing on a rejected validation ID
+      fallbackToStandardDeployment: fallbackToStandardDeployment ? true : undefined,
     };
 
     const request = {

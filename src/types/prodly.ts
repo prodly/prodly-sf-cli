@@ -61,6 +61,8 @@ export type DeployOptions = {
   simulation: boolean;
   sourceInstanceId?: string;
   testLevel?: TTestOption;
+  validationId?: string;
+  fallbackToStandardDeployment?: boolean;
 };
 
 export type CheckoutOptions = {
@@ -82,6 +84,8 @@ export type CheckoutOptions = {
   quickDeploymentComponentsToDelete?: QuickDeploymentComponent[];
   simulation: boolean;
   testLevel?: TTestOption;
+  validationId?: string;
+  fallbackToStandardDeployment?: boolean;
 };
 
 export type CheckinOptions = {
