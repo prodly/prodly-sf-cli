@@ -80,7 +80,7 @@ EXAMPLES
   Lists all branch folders
 ```
 
-_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/branch-folders.ts)_
+_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/branch-folders.ts)_
 
 ## `sf prodly change-types`
 
@@ -121,7 +121,7 @@ EXAMPLES
   Creates a scratch org based on a change type
 ```
 
-_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/change-types.ts)_
+_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/change-types.ts)_
 
 ## `sf prodly checkin`
 
@@ -138,7 +138,10 @@ FLAGS
   -f, --data-folder=<value>                       data branch folder id to use
   -i, --instance=<value>                          managed instance ID on which to perform the action
   -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
-                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
+                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]', or the path to a
+                                                  JSON file that holds the array. A value that starts with [ or { is
+                                                  read as JSON; any other value is read as a file path. Use a file for
+                                                  long lists.
   -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
                                                   `target-org` configuration variable is already set.
   -p, --plan=<value>                              name or record ID of the deployment plan to deploy
@@ -172,7 +175,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkin.ts)_
+_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/checkin.ts)_
 
 ## `sf prodly checkout`
 
@@ -194,7 +197,8 @@ FLAGS
 
   -d, --metadata-quick-select-components-to-delete=<value>
       JSON string of metadata quick select components to delete from the target org, in the same format as
-      --metadata-quick-select-components, e.g., '[{"type":"ApexClass","ids":["OldClass"]}]'
+      --metadata-quick-select-components, e.g., '[{"type":"ApexClass","ids":["OldClass"]}]', or the path to a JSON file
+      that holds the list
 
   -e, --deactivate
       deactivate all events for the deployment
@@ -209,7 +213,9 @@ FLAGS
       perform a data and/or metadata simulation
 
   -m, --metadata-quick-select-components=<value>
-      JSON string of metadata quick select components array, e.g., '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
+      JSON string of metadata quick select components array, e.g., '[{"type":"Profile","ids":["Profile1","Profile2"]}]',
+      or the path to a JSON file that holds the array. A value that starts with [ or { is read as JSON; any other value is
+      read as a file path. Use a file for long lists.
 
   -n, --name=<value>
       name for the deployment
@@ -278,9 +284,13 @@ EXAMPLES
   $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Remove old classes" --metadata-quick-select-components-to-delete '[{"type":"ApexClass","ids":["OldClass"]}]' --destructive-changes-order post
   Delete metadata from the managed instance org, after deploying any other quick select components.
   Members already missing from the org are skipped. The metadata destructive changes setting must be enabled in Prodly.
+
+  $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Release 42" --metadata-quick-select-components components.json --metadata-quick-select-components-to-delete components-to-delete.json
+  Deploy and delete metadata with the component lists read from JSON files, in the same format as the inline values.
+  Use files for lists too long for one command argument.
 ```
 
-_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkout.ts)_
+_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/checkout.ts)_
 
 ## `sf prodly deploy`
 
@@ -300,7 +310,10 @@ FLAGS
   -e, --deactivate                                deactivate all events for the deployment
   -l, --simulation                                perform a data and/or metadata simulation
   -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
-                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
+                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]', or the path to a
+                                                  JSON file that holds the array. A value that starts with [ or { is
+                                                  read as JSON; any other value is read as a file path. Use a file for
+                                                  long lists.
   -n, --name=<value>                              (required) name for the deployment
   -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
                                                   `target-org` configuration variable is already set.
@@ -342,9 +355,13 @@ EXAMPLES
 
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com --source "UAT Sandbox Connection"
   Command output... deploying to the scratch org from the UAT sandbox, using the named connection record in the dev hub, control org. Long param names.
+
+  $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com --name "Release 42" --metadata-quick-select-components components.json
+  Deploy the metadata components listed in a JSON file, in the same format as the inline value.
+  Use a file for lists too long for one command argument.
 ```
 
-_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/deploy.ts)_
+_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/deploy.ts)_
 
 ## `sf prodly jobs`
 
@@ -373,7 +390,7 @@ EXAMPLES
   Print the job status for the provided job Id.
 ```
 
-_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/jobs.ts)_
+_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/jobs.ts)_
 
 ## `sf prodly manage`
 
@@ -425,7 +442,7 @@ EXAMPLES
   Refresh the managed instance org ID after a sandbox has been refreshed.
 ```
 
-_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/manage.ts)_
+_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/manage.ts)_
 
 ## `sf prodly releases`
 
@@ -465,7 +482,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/releases.ts)_
+_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/releases.ts)_
 
 ## `sf prodly version`
 
@@ -510,7 +527,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/version.ts)_
+_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.2/src/commands/prodly/version.ts)_
 
 <!-- commandsstop -->
 
