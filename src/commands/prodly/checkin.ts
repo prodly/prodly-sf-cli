@@ -68,6 +68,8 @@ export default class ProdlyCheckin extends SfCommand<JSONObject> {
         ? metadataQuickSelectComponentsFlag
         : undefined;
     const hasMetadataQuickSelectComponents = metadataQuickSelectComponents !== undefined;
+    // Parsed here, so a bad value or file fails before any request is sent
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponents);
 
     // When no metadata quick select components are provided, require either dataset or plan (but not both)
     if (!hasMetadataQuickSelectComponents && !datasetFlag && !planFlag) {
@@ -148,7 +150,7 @@ export default class ProdlyCheckin extends SfCommand<JSONObject> {
       hubConn,
       mangedInstanceId,
       metadataFolder: flags['metadata-folder'],
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponents,
     });
 
     this.log(`Checkin launched with Job ID: ${jobId}`);

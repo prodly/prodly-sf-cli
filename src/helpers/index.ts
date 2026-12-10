@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { SfError } from '@salesforce/core';
 import { RUN_SPECIFIED_TESTS, TTestOption } from '../constants/index.js';
 import { QuickDeploymentComponent } from '../types/prodly.js';
@@ -44,13 +45,37 @@ const constructApexTestClasses = (apexTestClassesFlag?: string, testLevel?: TTes
   }
 };
 
+const readQuickDeploymentComponentsFile = (path: string, flagName: string): string => {
+  let content: string;
+  try {
+    content = readFileSync(path, 'utf8');
+  } catch (error) {
+    const reason =
+      (error as NodeJS.ErrnoException).code === 'ENOENT'
+        ? 'it is not a JSON array and no file exists at that path'
+        : `the file could not be read: ${error instanceof Error ? error.message : String(error)}`;
+    throw new SfError(`Invalid value for ${flagName} flag: "${path}": ${reason}`);
+  }
+  // Drop a byte order mark, which some editors and PowerShell write and JSON.parse rejects
+  content = content.replace(/^\uFEFF/, '');
+  if (!content.trim()) {
+    throw new SfError(`Invalid value for ${flagName} flag: the file "${path}" is empty`);
+  }
+  return content;
+};
+
 const constructQuickDeploymentComponents = (
   quickDeploymentComponents?: string,
   flagName = 'metadata-quick-select-components'
 ): QuickDeploymentComponent[] | undefined => {
   if (!quickDeploymentComponents) return undefined;
+  // A value that starts with "[" is the JSON list ("{" too, so a single object still gets the JSON error).
+  // Any other value is the path to a file holding the list, for lists too long for one command argument.
+  const trimmed = quickDeploymentComponents.trim();
+  const isFile = trimmed.length > 0 && !trimmed.startsWith('[') && !trimmed.startsWith('{');
+  const json = isFile ? readQuickDeploymentComponentsFile(quickDeploymentComponents, flagName) : quickDeploymentComponents;
   try {
-    const parse = JSON.parse(quickDeploymentComponents) as QuickDeploymentComponent[];
+    const parse = JSON.parse(json) as QuickDeploymentComponent[];
     const isValid =
       Array.isArray(parse) &&
       parse.every(
@@ -66,8 +91,9 @@ const constructQuickDeploymentComponents = (
     }
     return parse;
   } catch (error) {
+    const source = isFile ? ` in file "${quickDeploymentComponents}"` : '';
     throw new SfError(
-      `Invalid JSON format for ${flagName} flag: ${error instanceof Error ? error.message : String(error)}`
+      `Invalid JSON format for ${flagName} flag${source}: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 };
