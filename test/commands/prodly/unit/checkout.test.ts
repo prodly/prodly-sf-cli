@@ -200,6 +200,7 @@ describe('prodly:checkout', () => {
     let checkoutBody:
       | {
           dataFolder?: string;
+          datasetId?: string;
           metadata: Record<string, unknown>;
           metadataFolder?: string;
           validation?: boolean;
@@ -229,6 +230,14 @@ describe('prodly:checkout', () => {
         if (url.endsWith('/services/apexrest/PDRI/v1/instances/f50616b6-57b1-4941-802f-ee0e2506f217/checkout')) {
           checkoutBody = JSON.parse(body) as typeof checkoutBody;
           return Promise.resolve(JSON.stringify({ jobs: [{ id: 'job-1' }] }));
+        }
+        if (url.includes('/query')) {
+          // Data set and deployment plan lookups by name
+          return Promise.resolve({
+            done: true,
+            totalSize: 1,
+            records: [{ Id: 'a0X000000000001AAA', Name: 'Accounts' }],
+          });
         }
         return Promise.reject(new Error(`Unexpected request: ${url}`));
       };
@@ -390,6 +399,42 @@ describe('prodly:checkout', () => {
 
       expect(checkoutBody).to.not.have.property('validationId');
       expect(checkoutBody).to.not.have.property('fallbackToStandardDeployment');
+    });
+
+    it('sends the same request as before when the new flags are not given', async () => {
+      await runCheckout([
+        '--dataset',
+        'Accounts',
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+      ]);
+
+      expect(checkoutBody).to.deep.equal({
+        datasetId: 'a0X000000000001AAA',
+        deactivateAll: false,
+        deploymentName: 'CI deployment',
+        metadata: {
+          metadataRollbackOnFailure: true,
+          quickDeploymentComponents: [{ type: 'ApexClass', ids: ['Foo'] }],
+        },
+        queryFilter: {},
+        validation: false,
+      });
+    });
+
+    it('deploys the data set as usual next to the validation ID', async () => {
+      await runCheckout([
+        '--dataset',
+        'Accounts',
+        '--metadata-quick-select-components',
+        '[{"type":"ApexClass","ids":["Foo"]}]',
+        '--validation-id',
+        '0Af5g00000ABCDEFGH',
+      ]);
+
+      expect(checkoutBody?.datasetId).to.equal('a0X000000000001AAA');
+      expect(checkoutBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
+      expect(checkoutBody?.validation).to.equal(false);
     });
 
     it('sends the validation ID at the top level of the request', async () => {

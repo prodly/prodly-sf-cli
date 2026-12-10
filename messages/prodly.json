@@ -41,8 +41,10 @@
   "refreshFlagDescription": "refresh the org ID of a managed instance after a sandbox refresh",
   "unmanageFlagDescription": "unmanage the specified instance",
   "validationFlagDescription": "perform a data/metadata validation",
-  "validationIdFlagDescription": "Salesforce validation ID (starts with 0Af) of an earlier metadata simulation to deploy without running the Apex tests again (Salesforce quick deploy). Salesforce deploys what was validated, so the metadata quick select components must match the simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10 days, unless --fallback-to-standard-deployment is given.",
-  "fallbackToStandardDeploymentFlagDescription": "when Salesforce rejects the --validation-id, deploy the metadata quick select components as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and --apex-test-classes, which are otherwise ignored with --validation-id.",
+  "validationIdFlagDescription": "Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select components",
+  "fallbackToStandardDeploymentFlagDescription": "run a standard deployment with tests when Salesforce rejects the --validation-id",
+  "validationIdFlagLongDescription": "Deploys the validated metadata without running the Apex tests again (Salesforce quick deploy). Salesforce deploys what was validated, so the metadata quick select components must match the simulation. Cannot be used with --simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10 days, unless --fallback-to-standard-deployment is given.",
+  "fallbackToStandardDeploymentFlagLongDescription": "Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and --apex-test-classes, which are otherwise ignored with --validation-id.",
   "versionFlagDescription": "version the new managed instance, branch created and data deployed to the org",
 
   "errorDatasetAndPlanFlags": "Specify either the data set or deployment plan parameter, but not both.",

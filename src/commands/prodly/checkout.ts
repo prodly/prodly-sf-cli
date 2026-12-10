@@ -73,10 +73,12 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
     simulation: Flags.boolean({ char: 'l', summary: prodlyMessages.getMessage('simulationFlagDescription') }),
     'validation-id': Flags.string({
       summary: prodlyMessages.getMessage('validationIdFlagDescription'),
+      description: prodlyMessages.getMessage('validationIdFlagLongDescription'),
       exclusive: ['simulation'],
     }),
     'fallback-to-standard-deployment': Flags.boolean({
       summary: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagDescription'),
+      description: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagLongDescription'),
       dependsOn: ['validation-id'],
     }),
   };
@@ -137,9 +139,10 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       throw new SfError(prodlyMessages.getMessage('errorNoDatasetAndPlanFlags', []));
     }
 
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponents);
     const validationId = constructValidationId(
       flags['validation-id'],
-      constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponents,
       quickDeploymentComponentsToDelete
     );
 
@@ -228,7 +231,7 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       mangedInstanceId,
       metadataFolder: flags['metadata-folder'],
       metadataRollbackOnFailure: flags['metadata-rollback-on-failure'],
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponents,
       quickDeploymentComponentsToDelete,
       simulation: simulationFlag,
       testLevel: testOptionFlag as TTestOption,

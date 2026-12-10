@@ -247,9 +247,7 @@ FLAGS
       <options: pre|post>
 
   --fallback-to-standard-deployment
-      when Salesforce rejects the --validation-id, deploy the metadata quick select components as a standard deployment
-      instead of failing. The standard deployment runs the tests from --test-option and --apex-test-classes, which are
-      otherwise ignored with --validation-id.
+      run a standard deployment with tests when Salesforce rejects the --validation-id
 
   --metadata-folder=<value>
       metadata branch folder id to use
@@ -260,10 +258,8 @@ FLAGS
       deployments always roll back).
 
   --validation-id=<value>
-      Salesforce validation ID (starts with 0Af) of an earlier metadata simulation to deploy without running the Apex
-      tests again (Salesforce quick deploy). Salesforce deploys what was validated, so the metadata quick select
-      components must match the simulation. The deployment fails if Salesforce rejects the ID, for example when the
-      validation is older than 10 days, unless --fallback-to-standard-deployment is given.
+      Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+      components
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
@@ -294,6 +290,23 @@ EXAMPLES
   $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Release 42" --metadata-quick-select-components '[{"type":"ApexClass","ids":["Foo"]}]' --validation-id 0AfXXXXXXXXXXXXXXX
   Quick deploy the metadata validated by an earlier simulation of the same components, without running the Apex tests again.
   Read the validation ID from PDRI__Validation_ID__c on the simulation's metadata deployment result. The deployment fails if Salesforce rejects the ID; add --fallback-to-standard-deployment to deploy with tests instead.
+
+FLAG DESCRIPTIONS
+  --fallback-to-standard-deployment  run a standard deployment with tests when Salesforce rejects the --validation-id
+
+    Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
+    deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
+    --apex-test-classes, which are otherwise ignored with --validation-id.
+
+  --validation-id=<value>
+
+    Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+    components
+
+    Deploys the validated metadata without running the Apex tests again (Salesforce quick deploy). Salesforce deploys
+    what was validated, so the metadata quick select components must match the simulation. Cannot be used with
+    --simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10
+    days, unless --fallback-to-standard-deployment is given.
 ```
 
 _See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/checkout.ts)_
@@ -310,71 +323,37 @@ USAGE
     [--fallback-to-standard-deployment [--validation-id <value> | -l]]
 
 FLAGS
-  -a, --apex-test-classes=<value>
-      comma separated list of Apex test class names to run when RunSpecifiedTests is selected
-
-  -b, --label=<value>
-      connection and managed instance name
-
-  -d, --destination=<value>
-      destination managed instance ID
-
-  -e, --deactivate
-      deactivate all events for the deployment
-
-  -l, --simulation
-      perform a data and/or metadata simulation
-
-  -m, --metadata-quick-select-components=<value>
-      JSON string of metadata quick select components array, e.g., '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
-
-  -n, --name=<value>
-      (required) name for the deployment
-
-  -o, --target-org=<value>
-      (required) Username or alias of the target org. Not required if the `target-org` configuration variable is already
-      set.
-
-  -p, --plan=<value>
-      name or record ID of the deployment plan to deploy
-
-  -q, --filter=<value>
-      query filter override for a data set deployment
-
-  -r, --test-option=<option>
-      specifies the Salesforce Validate Change Set tests to run before deploying metadata. Default runs no tests, except
-      when deploying Apex classes or triggers to production, Default runs local tests. Local tests are tests that do not
-      originate from a managed package.
-      <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
-
-  -s, --source=<value>
-      source managed instance ID
-
-  -t, --dataset=<value>
-      name or record ID of the data set to deploy
-
-  -v, --target-dev-hub=<value>
-      (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is
-      already set.
-
-  -z, --notes=<value>
-      notes for the deployment
-
-  --fallback-to-standard-deployment
-      when Salesforce rejects the --validation-id, deploy the metadata quick select components as a standard deployment
-      instead of failing. The standard deployment runs the tests from --test-option and --apex-test-classes, which are
-      otherwise ignored with --validation-id.
-
-  --[no-]metadata-rollback-on-failure
-      roll back all metadata changes if any component fails to deploy. Defaults to true; use
-      --no-metadata-rollback-on-failure to keep the components that deployed (sandboxes and scratch orgs only; production
-      deployments always roll back).
-
-  --validation-id=<value>
-      Salesforce validation ID (starts with 0Af) of an earlier metadata simulation to deploy without running the Apex
-      tests again (Salesforce quick deploy). Salesforce deploys what was validated, so the metadata quick select
-      components must match the simulation. The deployment fails if Salesforce rejects the ID, for example when the
-      validation is older than 10 days, unless --fallback-to-standard-deployment is given.
+  -a, --apex-test-classes=<value>                 comma separated list of Apex test class names to run when
+                                                  RunSpecifiedTests is selected
+  -b, --label=<value>                             connection and managed instance name
+  -d, --destination=<value>                       destination managed instance ID
+  -e, --deactivate                                deactivate all events for the deployment
+  -l, --simulation                                perform a data and/or metadata simulation
+  -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
+                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
+  -n, --name=<value>                              (required) name for the deployment
+  -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
+                                                  `target-org` configuration variable is already set.
+  -p, --plan=<value>                              name or record ID of the deployment plan to deploy
+  -q, --filter=<value>                            query filter override for a data set deployment
+  -r, --test-option=<option>                      specifies the Salesforce Validate Change Set tests to run before
+                                                  deploying metadata. Default runs no tests, except when deploying Apex
+                                                  classes or triggers to production, Default runs local tests. Local
+                                                  tests are tests that do not originate from a managed package.
+                                                  <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
+  -s, --source=<value>                            source managed instance ID
+  -t, --dataset=<value>                           name or record ID of the data set to deploy
+  -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
+                                                  `target-dev-hub` configuration variable is already set.
+  -z, --notes=<value>                             notes for the deployment
+      --fallback-to-standard-deployment           run a standard deployment with tests when Salesforce rejects the
+                                                  --validation-id
+      --[no-]metadata-rollback-on-failure         roll back all metadata changes if any component fails to deploy.
+                                                  Defaults to true; use --no-metadata-rollback-on-failure to keep the
+                                                  components that deployed (sandboxes and scratch orgs only; production
+                                                  deployments always roll back).
+      --validation-id=<value>                     Salesforce validation ID (0Af...) of an earlier metadata simulation to
+                                                  quick deploy; requires metadata quick select components
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
@@ -401,6 +380,23 @@ EXAMPLES
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com -n "Release 42" --metadata-quick-select-components '[{"type":"ApexClass","ids":["Foo"]}]' --validation-id 0AfXXXXXXXXXXXXXXX
   Quick deploy the metadata validated by an earlier simulation of the same components, without running the Apex tests again.
   Read the validation ID from PDRI__Validation_ID__c on the simulation's metadata deployment result. The deployment fails if Salesforce rejects the ID; add --fallback-to-standard-deployment to deploy with tests instead.
+
+FLAG DESCRIPTIONS
+  --fallback-to-standard-deployment  run a standard deployment with tests when Salesforce rejects the --validation-id
+
+    Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
+    deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
+    --apex-test-classes, which are otherwise ignored with --validation-id.
+
+  --validation-id=<value>
+
+    Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+    components
+
+    Deploys the validated metadata without running the Apex tests again (Salesforce quick deploy). Salesforce deploys
+    what was validated, so the metadata quick select components must match the simulation. Cannot be used with
+    --simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10
+    days, unless --fallback-to-standard-deployment is given.
 ```
 
 _See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/deploy.ts)_

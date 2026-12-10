@@ -167,7 +167,12 @@ describe('prodly:deploy', () => {
     const hubOrg = new MockTestOrgData();
     hubOrg.makeDevHub();
     let deployBody:
-      | { fallbackToStandardDeployment?: boolean; metadata: Record<string, unknown>; validationId?: string }
+      | {
+          data?: unknown[];
+          fallbackToStandardDeployment?: boolean;
+          metadata: Record<string, unknown>;
+          validationId?: string;
+        }
       | undefined;
 
     const runDeploy = (flags: string[]): Promise<unknown> =>
@@ -196,6 +201,14 @@ describe('prodly:deploy', () => {
           deployBody = JSON.parse(body) as typeof deployBody;
           return Promise.resolve(JSON.stringify({ jobs: [{ id: 'job-1' }] }));
         }
+        if (url.includes('/query')) {
+          // Data set and deployment plan lookups by name
+          return Promise.resolve({
+            done: true,
+            totalSize: 1,
+            records: [{ Id: 'a0X000000000001AAA', Name: 'Accounts' }],
+          });
+        }
         return Promise.reject(new Error(`Unexpected request: ${url}`));
       };
     });
@@ -217,6 +230,42 @@ describe('prodly:deploy', () => {
 
       expect(deployBody).to.not.have.property('validationId');
       expect(deployBody).to.not.have.property('fallbackToStandardDeployment');
+    });
+
+    it('sends the same request as before when the new flags are not given', async () => {
+      await runDeploy(['--plan', 'Accounts']);
+
+      expect(deployBody).to.deep.equal({
+        deploymentName: 'CI deployment',
+        data: [
+          {
+            deploymentPlanId: 'a0X000000000001AAA',
+            simulation: false,
+            eventControlOptions: { deactivateAll: false },
+            queryFilter: {},
+          },
+        ],
+        metadata: {
+          metadataRollbackOnFailure: true,
+          quickDeploymentComponents: [{ type: 'ApexClass', ids: ['Foo'] }],
+          validation: false,
+        },
+        source: { managedInstanceId: 'source-instance-id' },
+      });
+    });
+
+    it('deploys the deployment plan as usual next to the validation ID', async () => {
+      await runDeploy(['--plan', 'Accounts', '--validation-id', '0Af5g00000ABCDEFGH']);
+
+      expect(deployBody?.data).to.deep.equal([
+        {
+          deploymentPlanId: 'a0X000000000001AAA',
+          simulation: false,
+          eventControlOptions: { deactivateAll: false },
+          queryFilter: {},
+        },
+      ]);
+      expect(deployBody?.validationId).to.equal('0Af5g00000ABCDEFGH');
     });
 
     it('sends the validation ID at the top level of the request', async () => {

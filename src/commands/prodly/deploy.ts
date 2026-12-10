@@ -76,10 +76,12 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     source: Flags.string({ char: 's', summary: prodlyMessages.getMessage('sourceFlagDescription') }),
     'validation-id': Flags.string({
       summary: prodlyMessages.getMessage('validationIdFlagDescription'),
+      description: prodlyMessages.getMessage('validationIdFlagLongDescription'),
       exclusive: ['simulation'],
     }),
     'fallback-to-standard-deployment': Flags.boolean({
       summary: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagDescription'),
+      description: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagLongDescription'),
       dependsOn: ['validation-id'],
     }),
   };
@@ -127,10 +129,8 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
       throw new SfError(prodlyMessages.getMessage('errorNoDatasetAndPlanFlags', []));
     }
 
-    const validationId = constructValidationId(
-      flags['validation-id'],
-      constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag)
-    );
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag);
+    const validationId = constructValidationId(flags['validation-id'], quickDeploymentComponents);
 
     // Dataset and plan are always mutually exclusive
     if (datasetFlag && planFlag) {
@@ -324,7 +324,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
       hubConn,
       metadataRollbackOnFailure: flags['metadata-rollback-on-failure'],
       queryFilter: queryFilterFlag,
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag),
+      quickDeploymentComponents,
       simulation: simulationFlag,
       sourceInstanceId,
       testLevel: testOptionFlag as TTestOption,
