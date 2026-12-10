@@ -296,7 +296,7 @@ FLAG DESCRIPTIONS
 
     Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
     deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
-    --apex-test-classes, which are otherwise ignored with --validation-id.
+    --apex-test-classes. A quick deploy does not run them, but they are still checked and must be valid.
 
   --validation-id=<value>
 
@@ -386,7 +386,7 @@ FLAG DESCRIPTIONS
 
     Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
     deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
-    --apex-test-classes, which are otherwise ignored with --validation-id.
+    --apex-test-classes. A quick deploy does not run them, but they are still checked and must be valid.
 
   --validation-id=<value>
 
