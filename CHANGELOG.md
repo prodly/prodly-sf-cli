@@ -4,11 +4,11 @@
 
 ### Added
 
-- `--metadata-quick-select-components` (`-m`) on `prodly:checkin`, `prodly:checkout` and `prodly:deploy`, and `--metadata-quick-select-components-to-delete` (`-d`) on `prodly:checkout`, now also accept the path to a JSON file that holds the list, in the same format as the inline value. A value that starts with `[` is read as JSON; any other value is read as a file path. Use a file for lists too long for one command argument (Linux limits a single argument to 128 KB). A missing, unreadable, empty or malformed file is rejected.
+- `--metadata-quick-select-components` (`-m`) on `prodly:checkin`, `prodly:checkout` and `prodly:deploy`, and `--metadata-quick-select-components-to-delete` (`-d`) on `prodly:checkout`, now also accept the path to a JSON file that holds the list, in the same format as the inline value. A value that starts with `[` or `{` is read as JSON; any other value is read as a file path. Use a file for lists too long for one command argument (Linux limits a single argument to 128 KB). A missing, unreadable, empty or malformed file is rejected.
 
 ### Changed
 
-- An invalid metadata quick select components list, inline or in a file, now fails before the command sends any request. Before, `prodly:checkin`, `prodly:checkout` and `prodly:deploy` checked the components to deploy only after other requests, such as looking up the managed instance.
+- An invalid metadata quick select components list, inline or in a file, now fails before the command sends any request to Prodly. Before, `prodly:checkin`, `prodly:checkout` and `prodly:deploy` checked the components to deploy only after other requests, such as looking up the managed instance.
 
 ## [1.8.0] - 2026-10-20
 

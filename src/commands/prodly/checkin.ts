@@ -68,7 +68,7 @@ export default class ProdlyCheckin extends SfCommand<JSONObject> {
         ? metadataQuickSelectComponentsFlag
         : undefined;
     const hasMetadataQuickSelectComponents = metadataQuickSelectComponents !== undefined;
-    // Parsed here, so a bad value or file fails before any request is sent
+    // Parsed here, so a bad value or file fails before any request to Prodly is sent
     const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponents);
 
     // When no metadata quick select components are provided, require either dataset or plan (but not both)

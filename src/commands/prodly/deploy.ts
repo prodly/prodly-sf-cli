@@ -110,7 +110,7 @@ export default class ProdlyDeploy extends SfCommand<JSONObject> {
     this.log('Metadata rollback on failure flag: ' + flags['metadata-rollback-on-failure']);
 
     const hasMetadataQuickSelectComponents = metadataQuickSelectComponentsFlag !== undefined;
-    // Parsed here, so a bad value or file fails before any request is sent
+    // Parsed here, so a bad value or file fails before any request to Prodly is sent
     const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponentsFlag);
 
     // When no metadata quick select components are provided, require either dataset or plan (but not both)

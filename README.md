@@ -139,9 +139,9 @@ FLAGS
   -i, --instance=<value>                          managed instance ID on which to perform the action
   -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
                                                   '[{"type":"Profile","ids":["Profile1","Profile2"]}]', or the path to a
-                                                  JSON file that holds the array. A value that starts with [ is read as
-                                                  JSON; any other value is read as a file path. Use a file for long
-                                                  lists.
+                                                  JSON file that holds the array. A value that starts with [ or { is
+                                                  read as JSON; any other value is read as a file path. Use a file for
+                                                  long lists.
   -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
                                                   `target-org` configuration variable is already set.
   -p, --plan=<value>                              name or record ID of the deployment plan to deploy
@@ -214,8 +214,8 @@ FLAGS
 
   -m, --metadata-quick-select-components=<value>
       JSON string of metadata quick select components array, e.g., '[{"type":"Profile","ids":["Profile1","Profile2"]}]',
-      or the path to a JSON file that holds the array. A value that starts with [ is read as JSON; any other value is read
-      as a file path. Use a file for long lists.
+      or the path to a JSON file that holds the array. A value that starts with [ or { is read as JSON; any other value is
+      read as a file path. Use a file for long lists.
 
   -n, --name=<value>
       name for the deployment
@@ -311,9 +311,9 @@ FLAGS
   -l, --simulation                                perform a data and/or metadata simulation
   -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
                                                   '[{"type":"Profile","ids":["Profile1","Profile2"]}]', or the path to a
-                                                  JSON file that holds the array. A value that starts with [ is read as
-                                                  JSON; any other value is read as a file path. Use a file for long
-                                                  lists.
+                                                  JSON file that holds the array. A value that starts with [ or { is
+                                                  read as JSON; any other value is read as a file path. Use a file for
+                                                  long lists.
   -n, --name=<value>                              (required) name for the deployment
   -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
                                                   `target-org` configuration variable is already set.

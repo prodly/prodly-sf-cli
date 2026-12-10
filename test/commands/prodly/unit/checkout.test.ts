@@ -178,7 +178,8 @@ describe('prodly:checkout', () => {
     hubOrg.makeDevHub();
     let checkoutBody: { dataFolder?: string; metadata: Record<string, unknown>; metadataFolder?: string } | undefined;
     let requestUrls: string[];
-    // Parsing --target-org and --target-dev-hub queries each org; any other request comes from the command
+    // The sf flag parser identifies --target-org and --target-dev-hub with an Organization query
+    // before run() starts; any other request comes from the command
     const commandRequests = (): string[] => requestUrls.filter((url) => !url.includes('FROM%20Organization'));
 
     const runCheckout = (flags: string[]): Promise<unknown> =>
