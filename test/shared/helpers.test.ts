@@ -74,7 +74,17 @@ describe('constructValidationId', () => {
   });
 
   it('rejects a validation ID without metadata quick select components', () => {
-    for (const lists of [[], [undefined], [[]], [[], undefined], [[], []]]) {
+    const noIds = [{ type: 'ApexClass', ids: [] }];
+    for (const lists of [
+      [],
+      [undefined],
+      [[]],
+      [[], undefined],
+      [[], []],
+      [noIds],
+      [noIds, noIds],
+      [undefined, noIds],
+    ]) {
       expect(() => constructValidationId('0Af5g00000ABCDEFGH', ...lists), JSON.stringify(lists)).to.throw(
         SfError,
         'The validation-id flag requires the metadata quick select components that were validated.'

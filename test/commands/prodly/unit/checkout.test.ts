@@ -512,5 +512,45 @@ describe('prodly:checkout', () => {
       );
       expect(checkoutBody).to.equal(undefined);
     });
+
+    it('rejects a validation ID when the metadata quick select components hold no component IDs', async () => {
+      let caught: unknown;
+      try {
+        await runCheckout([
+          '--dataset',
+          'test',
+          '--metadata-quick-select-components',
+          '[{"type":"ApexClass","ids":[]}]',
+          '--validation-id',
+          '0Af5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.equal(
+        'The validation-id flag requires the metadata quick select components that were validated.'
+      );
+      expect(checkoutBody).to.equal(undefined);
+    });
+
+    it('rejects a validation ID when the components to delete hold no component IDs', async () => {
+      let caught: unknown;
+      try {
+        await runCheckout([
+          '--dataset',
+          'test',
+          '--metadata-quick-select-components-to-delete',
+          '[{"type":"ApexClass","ids":[]}]',
+          '--validation-id',
+          '0Af5g00000ABCDEFGH',
+        ]);
+      } catch (error) {
+        caught = error;
+      }
+      expect((caught as Error).message).to.equal(
+        'The validation-id flag requires the metadata quick select components that were validated.'
+      );
+      expect(checkoutBody).to.equal(undefined);
+    });
   });
 });
