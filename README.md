@@ -14,14 +14,14 @@ Please report any issues at https://github.com/prodly/prodly-sf-cli/issues
 
 ### Build
 
-To build the plugin locally, make sure to have yarn installed and run the following commands:
+To build the plugin locally, make sure to have Node.js 22 or later installed and run the following commands:
 
 ```bash
 # Clone the repository
 git clone https://github.com/prodly/prodly-sf-cli.git
 
 # Install the dependencies and compile
-yarn && yarn build
+npm install && npm run build
 ```
 
 ```bash

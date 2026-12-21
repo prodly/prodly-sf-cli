@@ -30,8 +30,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
-  "resolutions": {
-    "@types/node": "^22.0.0",
+  "overrides": {
+    "@types/node": "$@types/node",
     "http-cache-semantics": "^4.3.0",
     "serialize-javascript": "^7.0.3",
     "uuid": "^11.1.1"
@@ -46,7 +46,6 @@
     "/lib",
     "/messages",
     "/npm-shrinkwrap.json",
-    "/oclif.lock",
     "/oclif.manifest.json"
   ],
   "keywords": [
@@ -82,8 +81,8 @@
     "link-check": "wireit",
     "lint": "wireit",
     "postpack": "sf-clean --ignore-signing-artifacts",
-    "prepack": "sf-prepack",
-    "prepare": "sf-install",
+    "prepack": "npm run build && oclif manifest && node -e \"require('node:fs').copyFileSync('package-lock.json', 'npm-shrinkwrap.json')\"",
+    "prepare": "husky install",
     "test": "wireit",
     "test:nuts": "nyc mocha \"**/*.nut.ts\" --slow 4500 --timeout 600000 --parallel",
     "test:only": "wireit",
