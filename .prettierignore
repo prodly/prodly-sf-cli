@@ -1,0 +1,2 @@
+# Salesforce CLI message files are plain text, not Markdown: prettier would escape the __ in names like Invoice__c.
+messages/

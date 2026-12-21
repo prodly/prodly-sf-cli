@@ -1,0 +1,61 @@
+[
+  {
+    "alias": [],
+    "command": "prodly:checkout",
+    "flagAliases": [],
+    "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "q", "t", "w", "x", "z"],
+    "flags": [
+      "branch",
+      "control-org",
+      "data-folder-id",
+      "data-set-id",
+      "deactivate-events",
+      "deployment-plan-id",
+      "destructive-changes-order",
+      "fallback-to-standard-deployment",
+      "filter",
+      "flags-dir",
+      "instance-id",
+      "json",
+      "manifest",
+      "metadata",
+      "metadata-folder-id",
+      "metadata-rollback-on-failure",
+      "metadata-to-delete",
+      "name",
+      "notes",
+      "post-destructive-changes",
+      "pre-destructive-changes",
+      "test-level",
+      "tests",
+      "validation",
+      "validation-id",
+      "wait"
+    ],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:get:job",
+    "flagAliases": [],
+    "flagChars": ["c", "i"],
+    "flags": ["control-org", "flags-dir", "job-id", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": ["prodly:list:branch-folders"],
+    "command": "prodly:list:branch-folder",
+    "flagAliases": [],
+    "flagChars": ["c"],
+    "flags": ["control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": ["prodly:list:instances"],
+    "command": "prodly:list:instance",
+    "flagAliases": [],
+    "flagChars": ["c"],
+    "flags": ["control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  }
+]

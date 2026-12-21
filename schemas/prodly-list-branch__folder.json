@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyListBranchFolderResult",
+  "definitions": {
+    "ProdlyListBranchFolderResult": {
+      "$ref": "#/definitions/ItemList%3CBranchFolder%3E"
+    },
+    "ItemList<BranchFolder>": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BranchFolder"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "BranchFolder": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "path", "type", "isDefault"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # prodlysfcli
 
-[![NPM](https://img.shields.io/npm/v/prodlysfcli.svg?label=prodlysfcli)](https://www.npmjs.com/package/prodlysfcli) [![Downloads/week](https://img.shields.io/npm/dw/prodlysfcli.svg)](https://npmjs.org/package/prodlysfcli) [![License](https://img.shields.io/badge/License-BSD%203--Clause-brightgreen.svg)](https://raw.githubusercontent.com/salesforcecli/prodlysfcli/main/LICENSE.txt)
+[![NPM](https://img.shields.io/npm/v/prodlysfcli.svg?label=prodlysfcli)](https://www.npmjs.com/package/prodlysfcli) [![Downloads/week](https://img.shields.io/npm/dw/prodlysfcli.svg)](https://npmjs.org/package/prodlysfcli)
 
 ## Install
 
@@ -26,7 +26,7 @@ npm install && npm run build
 
 ```bash
 # Run using local run file.
-./bin/run.js prodly:manage -l -p
+./bin/run.js prodly list instance --control-org <control-org-alias>
 ```
 
 There should be no differences when running via the Salesforce CLI or using the local run file. However, it can be useful to link the plugin to do some additional testing or run your commands from anywhere on your machine.
@@ -42,475 +42,327 @@ sf plugins
 
 <!-- commands -->
 
-- [`sf prodly branch-folders`](#sf-prodly-branch-folders)
-- [`sf prodly change-types`](#sf-prodly-change-types)
-- [`sf prodly checkin`](#sf-prodly-checkin)
 - [`sf prodly checkout`](#sf-prodly-checkout)
-- [`sf prodly deploy`](#sf-prodly-deploy)
-- [`sf prodly jobs`](#sf-prodly-jobs)
-- [`sf prodly manage`](#sf-prodly-manage)
-- [`sf prodly releases`](#sf-prodly-releases)
-- [`sf prodly version`](#sf-prodly-version)
-
-## `sf prodly branch-folders`
-
-prodly:branch-folders command
-
-```
-USAGE
-  $ sf prodly branch-folders -v <value> -l [--json] [--flags-dir <value>] [--api-version <value>]
-
-FLAGS
-  -l, --list                    (required) list all branch folders
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
-      --api-version=<value>     Override the api version used for api requests made by this command
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  prodly:branch-folders command
-
-  List all branch folders.
-
-EXAMPLES
-  $ sf prodly:branch-folders --target-dev-hub jsmith@acme.com -l
-  Lists all branch folders
-```
-
-_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/branch-folders.ts)_
-
-## `sf prodly change-types`
-
-prodly:change-types command
-
-```
-USAGE
-  $ sf prodly change-types -v <value> [--json] [--flags-dir <value>] [--api-version <value>] [-t <value>] [-l] [-c] [-n
-    <value>] [-u <value>]
-
-FLAGS
-  -c, --create                  create a scratch org from a change type
-  -l, --list                    list all change types or specific change type
-  -n, --name=<value>            name to use for the scratch org
-  -t, --id=<value>              change type ID
-  -u, --username=<value>        username to use for the scratch org
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
-      --api-version=<value>     Override the api version used for api requests made by this command
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  prodly:change-types command
-
-  List all or a specific change type and create scratch org from a change type.
-
-EXAMPLES
-  $ sf prodly:change-types --target-dev-hub jsmith@acme.com -l
-  Lists all the change types
-
-  $ sf prodly:change-types --target-dev-hub jsmith@acme.com -l -t a1h3t00000JN9lhAAD
-  Lists a specific change type
-
-  $ sf prodly:change-types --target-dev-hub jsmith@acme.com -c -n "SO FROM CLI" -u "username@example.com" -t a1h3t00000JN9lhAAD
-  Creates a scratch org based on a change type
-```
-
-_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/change-types.ts)_
-
-## `sf prodly checkin`
-
-prodly:checkin command
-
-```
-USAGE
-  $ sf prodly checkin -v <value> -o <value> -c <value> [--json] [--flags-dir <value>] [-f <value>] [--metadata-folder
-    <value>] [-m <value>] [-b <value>] [-q <value> -t <value>] [-i <value>] [-z <value>] [-p <value>]
-
-FLAGS
-  -b, --branch=<value>                            branch name for deployment
-  -c, --comment=<value>                           (required) comment for the command versioning commit
-  -f, --data-folder=<value>                       data branch folder id to use
-  -i, --instance=<value>                          managed instance ID on which to perform the action
-  -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
-                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
-  -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
-                                                  `target-org` configuration variable is already set.
-  -p, --plan=<value>                              name or record ID of the deployment plan to deploy
-  -q, --filter=<value>                            query filter override for a data set deployment
-  -t, --dataset=<value>                           name or record ID of the data set to deploy
-  -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
-                                                  `target-dev-hub` configuration variable is already set.
-  -z, --notes=<value>                             notes for the deployment
-      --metadata-folder=<value>                   metadata branch folder id to use
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  prodly:checkin command
-
-  Save data from a Salesforce environment to a VCS repository branch.
-
-EXAMPLES
-  $ sf prodly:checkin --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Save managed data to the branch associated with the managed instance identified by the target username.
-  The instance should be managed by the Prodly account associated with the provided DevHub control org.
-
-  $ sf prodly:checkin --target-org test-utxac7gbati9@example.com
-  Save managed data to the branch associated with the managed instance identified by the target username.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
-
-  $ sf prodly:checkin -i f50616b6-57b1-4941-802f-ee0e2506f217
-  Save managed data to the branch associated with the managed instance identified by the provided ID.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
-```
-
-_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkin.ts)_
+- [`sf prodly get job`](#sf-prodly-get-job)
+- [`sf prodly list branch-folder`](#sf-prodly-list-branch-folder)
+- [`sf prodly list instance`](#sf-prodly-list-instance)
 
 ## `sf prodly checkout`
 
-prodly:checkout command
+Deploy data, metadata or both from a version control branch to a managed instance.
 
 ```
 USAGE
-  $ sf prodly checkout -v <value> -o <value> [--json] [--flags-dir <value>] [-a <value> -r
-    NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests] [-f <value>] [--metadata-folder <value>]
-    [--destructive-changes-order pre|post -d <value>] [-m <value>] [--metadata-rollback-on-failure] [-b <value>] [-t
-    <value>] [-e] [-q <value>] [-i <value>] [-n <value>] [-z <value>] [-p <value>] [-l]
+  $ sf prodly checkout -c <value> -i <value> -n <value> [--json] [--flags-dir <value>] [-b <value>] [-z <value>] [-e]
+    [-q <value> [--data-set-id <value> | ]] [--data-folder-id <value>] [-m <value>... | -x <value>]
+    [--destructive-changes-order Pre|Post [-d <value>... | --pre-destructive-changes <value> |
+    --post-destructive-changes <value>]] [-t <value>... -l NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests]
+    [--metadata-rollback-on-failure] [--metadata-folder-id <value>] [--fallback-to-standard-deployment [--validation-id
+    <value> | [--validation | --deployment-plan-id <value>]]] [-w]
 
 FLAGS
-  -a, --apex-test-classes=<value>
-      comma separated list of Apex test class names to run when RunSpecifiedTests is selected
+  -b, --branch=<value>       Version control branch to deploy from; defaults to the managed instance's branch.
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+  -e, --deactivate-events    Deactivate all events during the deployment.
+  -i, --instance-id=<value>  (required) ID of the managed instance to deploy to.
+  -n, --name=<value>         (required) Name of the deployment.
+  -w, --wait                 Wait for the metadata deployment or validation to finish, and fail unless it succeeds.
+  -z, --notes=<value>        Notes for the deployment.
+      --validation           Run the deployment as a validation, which checks the data set and metadata without changing
+                             the managed instance.
 
-  -b, --branch=<value>
-      branch name for deployment
+METADATA FLAGS
+  -d, --metadata-to-delete=<value>...       Metadata component to delete from the org, in the form Type:Name.
+  -l, --test-level=<option>                 Deployment Apex testing level.
+                                            <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
+  -m, --metadata=<value>...                 Metadata component to deploy, in the form Type:Name.
+  -t, --tests=<value>...                    Apex test class to run when --test-level is RunSpecifiedTests.
+  -x, --manifest=<value>                    Manifest file (package.xml) that lists the metadata components to deploy.
+      --destructive-changes-order=<option>  Delete the components before (Pre) or after (Post) deploying the other
+                                            components; defaults to Pre.
+                                            <options: Pre|Post>
+      --fallback-to-standard-deployment     Deploy the components with their tests when Salesforce refuses the
+                                            --validation-id.
+      --metadata-folder-id=<value>          ID of the branch folder to read metadata from. Run "prodly list
+                                            branch-folder" to find it.
+      --[no-]metadata-rollback-on-failure   Roll back all metadata changes if any component fails to deploy.
+      --post-destructive-changes=<value>    Manifest file (destructiveChanges.xml) that lists the metadata components to
+                                            delete after the deployment.
+      --pre-destructive-changes=<value>     Manifest file (destructiveChangesPre.xml or destructiveChanges.xml) that
+                                            lists the metadata components to delete before the deployment.
+      --validation-id=<value>               Salesforce ID (0Af...) of a finished validation whose metadata to deploy
+                                            without running the Apex tests again.
 
-  -d, --metadata-quick-select-components-to-delete=<value>
-      JSON string of metadata quick select components to delete from the target org, in the same format as
-      --metadata-quick-select-components, e.g., '[{"type":"ApexClass","ids":["OldClass"]}]'
-
-  -e, --deactivate
-      deactivate all events for the deployment
-
-  -f, --data-folder=<value>
-      data branch folder id to use
-
-  -i, --instance=<value>
-      managed instance ID on which to perform the action
-
-  -l, --simulation
-      perform a data and/or metadata simulation
-
-  -m, --metadata-quick-select-components=<value>
-      JSON string of metadata quick select components array, e.g., '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
-
-  -n, --name=<value>
-      name for the deployment
-
-  -o, --target-org=<value>
-      (required) Username or alias of the target org. Not required if the `target-org` configuration variable is already
-      set.
-
-  -p, --plan=<value>
-      name or record ID of the deployment plan to deploy
-
-  -q, --filter=<value>
-      query filter override for a data set deployment
-
-  -r, --test-option=<option>
-      specifies the Salesforce Validate Change Set tests to run before deploying metadata. Default runs no tests, except
-      when deploying Apex classes or triggers to production, Default runs local tests. Local tests are tests that do not
-      originate from a managed package.
-      <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
-
-  -t, --dataset=<value>
-      name or record ID of the data set to deploy
-
-  -v, --target-dev-hub=<value>
-      (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is
-      already set.
-
-  -z, --notes=<value>
-      notes for the deployment
-
-  --destructive-changes-order=<option>
-      when to delete the metadata quick select components to delete: before (pre) or after (post) deploying the other
-      components. Defaults to pre.
-      <options: pre|post>
-
-  --metadata-folder=<value>
-      metadata branch folder id to use
-
-  --[no-]metadata-rollback-on-failure
-      roll back all metadata changes if any component fails to deploy. Defaults to true; use
-      --no-metadata-rollback-on-failure to keep the components that deployed (sandboxes and scratch orgs only; production
-      deployments always roll back).
+DATA FLAGS
+  -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
+                                    filter.
+      --data-folder-id=<value>      ID of the branch folder to read data from. Run "prodly list branch-folder" to find
+                                    it.
+      --data-set-id=<value>         Record ID of the data set to deploy.
+      --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
   --json               Format output as json.
 
 DESCRIPTION
-  prodly:checkout command
+  Deploy data, metadata or both from a version control branch to a managed instance.
 
-  Deploy data from a VCS repository branch to a Salesforce environment.
+  Starts a checkout job in Prodly and prints its job ID and a link to its deployment result. The checkout deploys a data
+  set or a deployment plan, metadata components, or both, from the branch to the managed instance. Run "prodly list
+  instance" to find the instance ID, and "prodly get job" to follow the job, or use --wait to wait for the metadata
+  deployment.
+
+  The managed instance must belong to the Prodly account of the control org.
 
 EXAMPLES
-  $ sf prodly:checkout --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Deploy managed data to the managed instance identified by the target org from the associated branch.
-  The instance should be managed by the Prodly account associated with the provided DevHub control org.
+  Deploy a data set from the managed instance's branch, using the control org with the alias my-control-org:
 
-  $ sf prodly:checkout --target-org test-utxac7gbati9@example.com
-  Deploy managed data to the managed instance org identified by the target username from the associated branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Sprint 12 config" --data-set-id a0B5g00000AbCdEEAZ
 
-  $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217
-  Deploy managed data to the managed instance org from the associated branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+  Deploy a deployment plan from a named branch:
 
-  $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Remove old classes" --metadata-quick-select-components-to-delete '[{"type":"ApexClass","ids":["OldClass"]}]' --destructive-changes-order post
-  Delete metadata from the managed instance org, after deploying any other quick select components.
-  Members already missing from the org are skipped. The metadata destructive changes setting must be enabled in Prodly.
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Release 12" --deployment-plan-id a0C5g00000XyZaBEAZ --branch release/12
+
+  Deploy a data set with a query filter, and deactivate events during the deployment:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "EMEA accounts" --data-set-id a0B5g00000AbCdEEAZ --filter "Region__c = 'EMEA'" --deactivate-events
+
+  Deploy two Apex classes and run their test class:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Pricing service" --metadata ApexClass:PricingService --metadata ApexClass:PricingRules --test-level \
+      RunSpecifiedTests --tests PricingServiceTest
+
+  Delete an Apex class from the org after deploying any other components:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Remove old classes" --metadata-to-delete ApexClass:OldClass --destructive-changes-order Post
+
+  Deploy an Apex class that an earlier validation checked, without running its tests again; if Salesforce refuses the
+  validation ID, deploy the class with its test class instead:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Pricing service" --metadata ApexClass:PricingService --validation-id 0Af5g00000AbCdECAZ \
+      --fallback-to-standard-deployment --test-level RunSpecifiedTests --tests PricingServiceTest
+
+  Deploy the metadata changes that sfdx-git-delta wrote to the changes folder, deleting removed components after the
+  deployment:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Pull request 128" --manifest changes/package/package.xml --post-destructive-changes \
+      changes/destructiveChanges/destructiveChanges.xml --test-level RunLocalTests
+
+  Validate the same changes in a pull request check, waiting for the result:
+
+    $ sf prodly checkout --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name \
+      "Pull request 128 check" --manifest changes/package/package.xml --post-destructive-changes \
+      changes/destructiveChanges/destructiveChanges.xml --test-level RunLocalTests --validation --wait
+
+FLAG DESCRIPTIONS
+  -d, --metadata-to-delete=<value>...  Metadata component to delete from the org, in the form Type:Name.
+
+    Uses the same form as --metadata; repeat the flag for each component. Components already missing from the org are
+    skipped. The metadata destructive changes setting must be enabled in Prodly.
+
+  -l, --test-level=NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests  Deployment Apex testing level.
+
+    When not given, Salesforce runs no tests, except for deployments of Apex classes or triggers to production, where it
+    runs the local tests. Local tests are the tests that don't come from a managed package.
+
+  -m, --metadata=<value>...  Metadata component to deploy, in the form Type:Name.
+
+    Give the metadata type and the component's full name, such as ApexClass:MyClass or CustomObject:Invoice__c. Repeat
+    the flag for each component.
+
+  -w, --wait  Wait for the metadata deployment or validation to finish, and fail unless it succeeds.
+
+    Checks the job every 30 seconds and prints each change of status. The command exits with code 0 when the metadata
+    result is Success, and otherwise with a non-zero code and Prodly's error, so that a pipeline step fails with the
+    deployment. A validation prints its validation ID, for --validation-id in the deployment that follows.
+
+    There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. Only the metadata part
+    is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns
+    right away.
+
+  -x, --manifest=<value>  Manifest file (package.xml) that lists the metadata components to deploy.
+
+    Use it instead of --metadata, for example with the package.xml that sfdx-git-delta writes. Every component must be
+    listed by name; a wildcard (*) member isn't accepted. When the manifest files list no components and no data set or
+    deployment plan is given, the command starts no checkout, prints "Nothing to deploy" and exits with code 0.
+
+  --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
+
+    Prodly can't validate a deployment plan, so this flag can't be used with --validation.
+
+  --fallback-to-standard-deployment  Deploy the components with their tests when Salesforce refuses the --validation-id.
+
+    When Salesforce refuses the validation ID, for example because it was already used or the validation is older than
+    10 days, Prodly deploys the components as a standard deployment and runs the tests given by --test-level and
+    --tests. Without this flag, the deployment fails.
+
+  --[no-]metadata-rollback-on-failure  Roll back all metadata changes if any component fails to deploy.
+
+    On by default. Use --no-metadata-rollback-on-failure to keep the components that deployed. This works in sandboxes
+    and scratch orgs only; deployments to production always roll back.
+
+  --post-destructive-changes=<value>
+
+    Manifest file (destructiveChanges.xml) that lists the metadata components to delete after the deployment.
+
+    Use it instead of --metadata-to-delete, for example with the destructiveChanges.xml that sfdx-git-delta writes. The
+    components are deleted after the other components are deployed. Components already missing from the org are skipped.
+    The metadata destructive changes setting must be enabled in Prodly. Can't be used with --pre-destructive-changes.
+
+  --pre-destructive-changes=<value>
+
+    Manifest file (destructiveChangesPre.xml or destructiveChanges.xml) that lists the metadata components to delete
+    before the deployment.
+
+    Use it instead of --metadata-to-delete. The components are deleted before the other components are deployed.
+    Components already missing from the org are skipped. The metadata destructive changes setting must be enabled in
+    Prodly. Unlike "sf project deploy start", this flag can't be used with --post-destructive-changes: a checkout
+    deletes its components either before or after the deployment, not both.
+
+  --validation
+
+    Run the deployment as a validation, which checks the data set and metadata without changing the managed instance.
+
+    Prodly can't validate a deployment plan, so --validation can't be used with --deployment-plan-id: validate the
+    metadata or a data set instead.
+
+    To deploy the validated metadata later without running the Apex tests again, start another checkout with the same
+    components and the validation's ID in --validation-id.
+
+  --validation-id=<value>
+
+    Salesforce ID (0Af...) of a finished validation whose metadata to deploy without running the Apex tests again.
+
+    Deploys the metadata that an earlier checkout with --validation checked, without running the Apex tests again
+    (Salesforce quick deploy). Find the ID in the PDRI__Validation_ID__c field of the validation's Metadata Deployment
+    Result record in the control org. Pass the same --metadata and --metadata-to-delete components as in the validation:
+    Salesforce deploys what was validated, and Prodly records the components you pass with the deployment. The
+    deployment fails if Salesforce refuses the ID, for example because it was already used or the validation is older
+    than 10 days, unless you also give --fallback-to-standard-deployment.
 ```
 
-_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkout.ts)_
+_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/checkout.ts)_
 
-## `sf prodly deploy`
+## `sf prodly get job`
 
-prodly:deploy command
+Get the status of a Prodly job.
 
 ```
 USAGE
-  $ sf prodly deploy -v <value> -o <value> -n <value> [--json] [--flags-dir <value>] [-a <value> -r
-    NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests] [-m <value>] [--metadata-rollback-on-failure] [-e] [-d
-    <value>] [-q <value> -t <value>] [-b <value>] [-z <value>] [-p <value>] [-l] [-s <value>]
+  $ sf prodly get job -c <value> -i <value> [--json] [--flags-dir <value>]
 
 FLAGS
-  -a, --apex-test-classes=<value>                 comma separated list of Apex test class names to run when
-                                                  RunSpecifiedTests is selected
-  -b, --label=<value>                             connection and managed instance name
-  -d, --destination=<value>                       destination managed instance ID
-  -e, --deactivate                                deactivate all events for the deployment
-  -l, --simulation                                perform a data and/or metadata simulation
-  -m, --metadata-quick-select-components=<value>  JSON string of metadata quick select components array, e.g.,
-                                                  '[{"type":"Profile","ids":["Profile1","Profile2"]}]'
-  -n, --name=<value>                              (required) name for the deployment
-  -o, --target-org=<value>                        (required) Username or alias of the target org. Not required if the
-                                                  `target-org` configuration variable is already set.
-  -p, --plan=<value>                              name or record ID of the deployment plan to deploy
-  -q, --filter=<value>                            query filter override for a data set deployment
-  -r, --test-option=<option>                      specifies the Salesforce Validate Change Set tests to run before
-                                                  deploying metadata. Default runs no tests, except when deploying Apex
-                                                  classes or triggers to production, Default runs local tests. Local
-                                                  tests are tests that do not originate from a managed package.
-                                                  <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
-  -s, --source=<value>                            source managed instance ID
-  -t, --dataset=<value>                           name or record ID of the data set to deploy
-  -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
-                                                  `target-dev-hub` configuration variable is already set.
-  -z, --notes=<value>                             notes for the deployment
-      --[no-]metadata-rollback-on-failure         roll back all metadata changes if any component fails to deploy.
-                                                  Defaults to true; use --no-metadata-rollback-on-failure to keep the
-                                                  components that deployed (sandboxes and scratch orgs only; production
-                                                  deployments always roll back).
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+  -i, --job-id=<value>       (required) ID of the job.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
   --json               Format output as json.
 
 DESCRIPTION
-  prodly:deploy command
+  Get the status of a Prodly job.
 
-  Deploy data from one Salesforce environment directly to another Salesforce environment.
+  Prints the job's status, its error when it has one, the IDs of its Deployment and Deployment Result records once
+  Prodly has created them, the status and result of the whole deployment, and the Apex tests that failed in its metadata
+  deployment or validation. The status is usually QUEUED, STARTED, COMPLETED, ABORTED or STOPPED, and the last three are
+  end states; Prodly can add other statuses later. A COMPLETED job isn't necessarily successful, and its data may still
+  be deploying: the deployment result tells whether the whole deployment, metadata and data, has finished and how it
+  ended. With --json the command returns the whole job.
+
+  Job IDs come from the commands that start a job, such as "prodly checkout".
 
 EXAMPLES
-  $ sf prodly:deploy -n scratchorg --target-org FixesScratchOrg -v MainDevHub
-  Command output... deploying from the dev hub, the control org, to the scratch org, auto managed with provided name.
+  Get the status of a job, using the control org with the alias my-control-org:
 
-  $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Command output... deploying from the dev hub, the control org, to the scratch org. Long param names.
+    $ sf prodly get job --control-org my-control-org --job-id 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
 
-  $ sf prodly:deploy --target-org test-utxac7gbati9@example.com -v jsmith@acme.com -d "UAT Sandbox Connection"
-  Command output... deploying from the scratch org to the UAT sandbox, using the named connection record in the dev hub, control org.
+  Get the whole job as JSON:
 
-  $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com --source "UAT Sandbox Connection"
-  Command output... deploying to the scratch org from the UAT sandbox, using the named connection record in the dev hub, control org. Long param names.
+    $ sf prodly get job --control-org my-control-org --job-id 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f --json
 ```
 
-_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/deploy.ts)_
+_See code: [src/commands/prodly/get/job.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/get/job.ts)_
 
-## `sf prodly jobs`
+## `sf prodly list branch-folder`
 
-prodly:jobs command
+List the branch folders of a Prodly account.
 
 ```
 USAGE
-  $ sf prodly jobs -v <value> -j <value> [--json] [--flags-dir <value>]
+  $ sf prodly list branch-folder -c <value> [--json] [--flags-dir <value>]
 
 FLAGS
-  -j, --job=<value>             (required) Prodly Job ID
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
   --json               Format output as json.
 
 DESCRIPTION
-  prodly:jobs command
+  List the branch folders of a Prodly account.
 
-  Check the job status.
+  Prints the version control branch folders of the control org's Prodly account as a table. Use it to find the folder ID
+  that "prodly checkout" takes with --metadata-folder-id or --data-folder-id. A checkout without those flags uses the
+  default folder of each type. With --json the command returns the list as { items: [...] }.
+
+ALIASES
+  $ sf prodly list branch-folders
 
 EXAMPLES
-  $ sf prodly:jobs -j jobId -v MainDevHub
-  Print the job status for the provided job Id.
+  List the branch folders of the Prodly account, using the control org with the alias my-control-org:
+
+    $ sf prodly list branch-folder --control-org my-control-org
+
+  List the branch folders as JSON:
+
+    $ sf prodly list branch-folder --control-org my-control-org --json
 ```
 
-_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/jobs.ts)_
+_See code: [src/commands/prodly/list/branch-folder.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/branch-folder.ts)_
 
-## `sf prodly manage`
+## `sf prodly list instance`
 
-prodly:manage command
+List the managed instances of a Prodly account.
 
 ```
 USAGE
-  $ sf prodly manage -v <value> -o <value> [--json] [--flags-dir <value>] [-c <value>] [-n <value>] [-i <value>]
-    [-b <value>] [-l] [-m] [-p] [-r] [-x] [-s]
+  $ sf prodly list instance -c <value> [--json] [--flags-dir <value>]
 
 FLAGS
-  -b, --label=<value>           connection and managed instance name
-  -c, --comment=<value>         comment for the command versioning commit
-  -i, --instance=<value>        managed instance ID on which to perform the action
-  -l, --list                    list all managed instances
-  -m, --manage                  manage a new instance
-  -n, --connection=<value>      connection to use for the managed instance
-  -o, --target-org=<value>      (required) Username or alias of the target org. Not required if the `target-org`
-                                configuration variable is already set.
-  -p, --print                   print the managed instances in a standard format in addition to returning structured
-                                data
-  -r, --refresh                 refresh the org ID of a managed instance after a sandbox refresh
-  -s, --version                 version the new managed instance, branch created and data deployed to the org
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
-  -x, --unmanage                unmanage the specified instance
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
   --json               Format output as json.
 
 DESCRIPTION
-  prodly:manage command
+  List the managed instances of a Prodly account.
 
-  Authorize (or unauthorize) a Salesforce environment (not already added to the Environments page in Release tab) for
-  use by the plugin.
+  Prints the managed instances of the control org's Prodly account as a table. Use it to find the instance ID that other
+  commands take with --instance-id. With --json the command returns the list as { items: [...] }.
 
-EXAMPLES
-  $ sf prodly:manage -l -p
-  List and print all of the managed instances for the Prodly account associated with the default DevHub control org.
-
-  $ sf prodly:manage -m --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com
-  Manage the org associated with the target username under the Prodly account associated with the provided DevHub control org.
-
-  $ sf prodly:manage -m --target-org test-utxac7gbati9@example.com -n dev7sbx
-  Manage and version the org associated with the target username under the Prodly account associated with the default DevHub control org.
-
-  $ sf prodly:manage -r -i e1738072-f9fd-4d6a-8278-35fde79c85a9
-  Refresh the managed instance org ID after a sandbox has been refreshed.
-```
-
-_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/manage.ts)_
-
-## `sf prodly releases`
-
-prodly:releases command
-
-```
-USAGE
-  $ sf prodly releases -v <value> [--json] [--flags-dir <value>] [--api-version <value>] [-a] [-l | [-d -i <value> -r
-    <value>] | ] [-n]
-
-FLAGS
-  -a, --deactivate-all-events   deactivate all events for the release
-  -d, --deploy                  deploy a release
-  -i, --instance=<value>        managed instance ID on which to perform the action
-  -l, --list                    list all releases
-  -n, --validation              perform a data/metadata validation
-  -r, --release-id=<value>      release Id to deploy
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
-      --api-version=<value>     Override the api version used for api requests made by this command
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  prodly:releases command
-
-  List all releases and deploy a release.
+ALIASES
+  $ sf prodly list instances
 
 EXAMPLES
-  $ sf prodly:releases --target-dev-hub jsmith@acme.com -l
-  Lists all the releases
+  List the managed instances of the Prodly account, using the control org with the alias my-control-org:
 
-  $ sf prodly:releases --target-dev-hub jsmith@acme.com -d -i "f50616b6-57b1-4941-802f-ee0e2506f217" -r "a5H6e0000024xKUEAY"
-  Creates a release given a release id and a destination instance id
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
+    $ sf prodly list instance --control-org my-control-org
+
+  List the managed instances as JSON:
+
+    $ sf prodly list instance --control-org my-control-org --json
 ```
 
-_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/releases.ts)_
-
-## `sf prodly version`
-
-prodly:version command
-
-```
-USAGE
-  $ sf prodly version -v <value> -o <value> [--json] [--flags-dir <value>] [-b <value>] [-s <value>] [-i <value>]
-    [-x]
-
-FLAGS
-  -b, --new-branch=<value>      if provided it creates a new branch based on the source branch that will be used for
-                                version control
-  -i, --instance=<value>        managed instance ID on which to perform the action
-  -o, --target-org=<value>      (required) Username or alias of the target org. Not required if the `target-org`
-                                configuration variable is already set.
-  -s, --source-branch=<value>   the version control branch or the base for the new branch (if provided)
-  -v, --target-dev-hub=<value>  (required) Username or alias of the Dev Hub org. Not required if the `target-dev-hub`
-                                configuration variable is already set.
-  -x, --unlink                  unlink the branch from the managed instance
-
-GLOBAL FLAGS
-  --flags-dir=<value>  Import flag values from a directory.
-  --json               Format output as json.
-
-DESCRIPTION
-  prodly:version command
-
-  Adds version control to a managed environment.
-
-EXAMPLES
-  $ sf prodly:version -s main
-  Add version control to the managed instance identified by the target org. Use the "main" branch.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
-
-  $ sf prodly:version -s main -b cli-branch -i f50616b6-57b1-4941-802f-ee0e2506f217
-  Add version control to the managed instance identified by the provided ID. Use the "main" branch as a base for a new branch called "cli-branch"
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
-
-  $ sf prodly:version -x -i f50616b6-57b1-4941-802f-ee0e2506f217
-  Remove version control from the managed instance identified by the provided ID.
-  The instance should be managed by the Prodly account associated with the default DevHub control org.
-```
-
-_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/version.ts)_
+_See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/instance.ts)_
 
 <!-- commandsstop -->
 
