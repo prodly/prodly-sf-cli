@@ -121,7 +121,7 @@ describe('readManifest', () => {
 
     const error = await expectError(() => readManifest(file));
 
-    expect(error.message).to.match(new RegExp(`^${file} isn't a valid manifest: `));
+    expect(error.message).to.include(`${file} isn't a valid manifest: `);
   });
 
   it('refuses XML without a Package element', async () => {
