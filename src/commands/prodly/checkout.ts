@@ -20,9 +20,6 @@ const SUCCESS = 'Success';
 const RESULT_LINK_INTERVAL_MS = 2000;
 const RESULT_LINK_TIMEOUT_MS = 30_000;
 const WAIT_INTERVAL_MS = 30_000;
-// Prodly can end the job a moment before it writes the metadata result.
-const LOOKS_AFTER_JOB_ENDED = 2;
-const AFTER_JOB_ENDED_INTERVAL_MS = 10_000;
 const MAX_FAILED_LOOKS_IN_A_ROW = 20;
 const FAILED_TESTS_LOOKS = 3;
 const FAILED_TESTS_INTERVAL_MS = 2000;
@@ -310,13 +307,13 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
   private async waitForMetadata(org: Org, jobId: string, linkLogged: boolean): Promise<Job> {
     this.log(messages.getMessage('info.Waiting', [WAIT_INTERVAL_MS / 1000]));
     let failedLooks = 0;
-    let looksAfterJobEnded = 0;
+    let jobEnded = false;
     let lastStatus: string | undefined;
     let resultLinkLogged = linkLogged;
 
     for (;;) {
       // eslint-disable-next-line no-await-in-loop
-      await clock.sleep(looksAfterJobEnded ? AFTER_JOB_ENDED_INTERVAL_MS : WAIT_INTERVAL_MS);
+      await clock.sleep(WAIT_INTERVAL_MS);
       let job: Job;
       try {
         // eslint-disable-next-line no-await-in-loop
@@ -348,8 +345,9 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
 
       if (job.metadata?.result) return job;
       if (ENDED_JOB_STATUSES.has(job.status)) {
-        if (looksAfterJobEnded >= LOOKS_AFTER_JOB_ENDED) return job;
-        looksAfterJobEnded++;
+        // Prodly can end the job a moment before it writes the metadata result, so look once more.
+        if (jobEnded) return job;
+        jobEnded = true;
       }
     }
   }

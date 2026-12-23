@@ -611,14 +611,14 @@ describe('prodly checkout', () => {
       expect(error.message).to.equal('The metadata validation finished with the result Failure.');
     });
 
-    it('looks twice more after the job ends, then fails with an unknown outcome', async () => {
+    it('looks once more after the job ends, then fails with an unknown outcome', async () => {
       getJobStub.resolves(jobOf({ ...NO_RESULT_LINK, status: 'ABORTED', error: 'The instance is not connected.' }));
 
       const error = await expectError(() => runCheckout([...METADATA, '--wait']));
 
-      // One look for the link, then the first look of the wait and two more after the job ended.
-      expect(getJobStub.callCount).to.equal(4);
-      expect(sleepStub.args.slice(1)).to.deep.equal([[30_000], [10_000], [10_000]]);
+      // One look for the link, then the first look of the wait and one more after the job ended.
+      expect(getJobStub.callCount).to.equal(3);
+      expect(sleepStub.args.slice(1)).to.deep.equal([[30_000], [30_000]]);
       expect(error.name).to.equal('MetadataOutcomeUnknown');
       expect(error.message).to.equal(
         'The job ended with the status ABORTED, but Prodly has no metadata result for it, so the outcome is unknown.\nThe instance is not connected.'
@@ -684,6 +684,19 @@ describe('prodly checkout', () => {
       expect((error as SfError).actions).to.deep.equal([
         'The checkout may still be running. Run "prodly get job --job-id job-1" to check it.',
       ]);
+    });
+
+    it('takes at least 10 minutes to give up, also after the job has ended', async () => {
+      getJobStub.rejects(new Error('Prodly is unavailable right now (HTTP 503).'));
+      getJobStub.onCall(0).resolves(jobOf());
+      getJobStub.onCall(1).resolves(jobOf({ status: 'COMPLETED' }));
+
+      const error = await expectError(() => runCheckout([...METADATA, '--wait']));
+
+      expect(error.name).to.equal('WaitFailed');
+      // The first two waits come before the last read that worked.
+      const waited = sleepStub.args.slice(2).reduce((total, [ms]) => total + (ms as number), 0);
+      expect(waited).to.be.at.least(10 * 60 * 1000);
     });
 
     it('does not wait for a data-only checkout', async () => {
