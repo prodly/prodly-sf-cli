@@ -184,9 +184,10 @@ FLAG DESCRIPTIONS
     result is Success, and otherwise with a non-zero code and Prodly's error, so that a pipeline step fails with the
     deployment. A validation prints its validation ID, for --validation-id in the deployment that follows.
 
-    There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. Only the metadata part
-    is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns
-    right away.
+    There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. If the job can't be read
+    20 times in a row, about 10 minutes, the command fails; the deployment itself continues in Prodly. Only the metadata
+    part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout
+    returns right away.
 
   -x, --manifest=<value>  Manifest file (package.xml) that lists the metadata components to deploy.
 
@@ -242,11 +243,11 @@ FLAG DESCRIPTIONS
     Salesforce ID (0Af...) of a finished validation whose metadata to deploy without running the Apex tests again.
 
     Deploys the metadata that an earlier checkout with --validation checked, without running the Apex tests again
-    (Salesforce quick deploy). Find the ID in the PDRI__Validation_ID__c field of the validation's Metadata Deployment
-    Result record in the control org. Pass the same --metadata and --metadata-to-delete components as in the validation:
-    Salesforce deploys what was validated, and Prodly records the components you pass with the deployment. The
-    deployment fails if Salesforce refuses the ID, for example because it was already used or the validation is older
-    than 10 days, unless you also give --fallback-to-standard-deployment.
+    (Salesforce quick deploy). The validation prints the ID when you run it with --wait. Otherwise, find it with "prodly
+    get job --json", in metadata.validationId. Pass the same --metadata and --metadata-to-delete components as in the
+    validation: Salesforce deploys what was validated, and Prodly records the components you pass with the deployment.
+    The deployment fails if Salesforce refuses the ID, for example because it was already used or the validation is
+    older than 10 days, unless you also give --fallback-to-standard-deployment.
 ```
 
 _See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/checkout.ts)_
@@ -372,14 +373,14 @@ _See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prod
 
 We recommend using the Visual Studio Code (VS Code) IDE for your plugin development. Included in the `.vscode` directory of this plugin is a `launch.json` config file, which allows you to attach a debugger to the node process when running your commands.
 
-To debug the `prodly:manage -l -p` command:
+To debug the `prodly list instance` command:
 
 1. Start the inspector
 
 Call your command using the `bin/run.js` script, set the `NODE_OPTIONS` environment variable to `--inspect-brk` when starting the debugger:
 
 ```sh-session
-$ NODE_OPTIONS=--inspect-brk bin/run.js prodly:manage -l -p
+$ NODE_OPTIONS=--inspect-brk bin/run.js prodly list instance --control-org my-control-org
 ```
 
 2. Set some breakpoints in your command code

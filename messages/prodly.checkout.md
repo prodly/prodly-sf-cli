@@ -132,7 +132,7 @@ Salesforce ID (0Af...) of a finished validation whose metadata to deploy without
 
 # flags.validation-id.description
 
-Deploys the metadata that an earlier checkout with --validation checked, without running the Apex tests again (Salesforce quick deploy). Find the ID in the PDRI__Validation_ID__c field of the validation's Metadata Deployment Result record in the control org. Pass the same --metadata and --metadata-to-delete components as in the validation: Salesforce deploys what was validated, and Prodly records the components you pass with the deployment. The deployment fails if Salesforce refuses the ID, for example because it was already used or the validation is older than 10 days, unless you also give --fallback-to-standard-deployment.
+Deploys the metadata that an earlier checkout with --validation checked, without running the Apex tests again (Salesforce quick deploy). The validation prints the ID when you run it with --wait. Otherwise, find it with "prodly get job --json", in metadata.validationId. Pass the same --metadata and --metadata-to-delete components as in the validation: Salesforce deploys what was validated, and Prodly records the components you pass with the deployment. The deployment fails if Salesforce refuses the ID, for example because it was already used or the validation is older than 10 days, unless you also give --fallback-to-standard-deployment.
 
 # flags.fallback-to-standard-deployment.summary
 
@@ -150,7 +150,7 @@ Wait for the metadata deployment or validation to finish, and fail unless it suc
 
 Checks the job every 30 seconds and prints each change of status. The command exits with code 0 when the metadata result is Success, and otherwise with a non-zero code and Prodly's error, so that a pipeline step fails with the deployment. A validation prints its validation ID, for --validation-id in the deployment that follows.
 
-There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. Only the metadata part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns right away.
+There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. If the job can't be read 20 times in a row, about 10 minutes, the command fails; the deployment itself continues in Prodly. Only the metadata part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns right away.
 
 # examples
 
