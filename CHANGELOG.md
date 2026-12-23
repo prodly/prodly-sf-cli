@@ -1,5 +1,82 @@
 # Changelog
 
+## [2.0.0] - Unreleased
+
+2.0.0 is a breaking release. The commands now call Prodly's public API at `https://app-web.prodly.co` instead of the Prodly managed package's Apex REST endpoints, and they follow the Salesforce CLI's command and flag conventions. Scripts written for 1.x have to be updated; see "Migrating from 1.x" below. To keep using a removed command, stay on 1.8.0.
+
+### Added
+
+- `sf prodly list instance` (alias `sf prodly list instances`) lists the managed instances of the control org's Prodly account. It replaces `prodly:manage --list`.
+- `sf prodly list branch-folder` (alias `sf prodly list branch-folders`) lists the branch folders of the control org's Prodly account, with the IDs that `sf prodly checkout` takes with `--metadata-folder-id` and `--data-folder-id`. It replaces `prodly:branch-folders --list`.
+- `sf prodly checkout --validation-id <0Af…>` deploys the metadata of a finished validation without running the Apex tests again (Salesforce quick deploy). Pass the same components as in the validation; the validation prints the ID when you run it with `--wait`, and `sf prodly get job --json` returns it in `.result.metadata.validationId`. With `--fallback-to-standard-deployment`, the components are deployed normally with the tests from `--test-level` and `--tests` when Salesforce refuses the ID, for example because it was already used or the validation is older than 10 days; without it, the deployment fails. `--validation-id` can't be used with `--validation`.
+- `sf prodly checkout --manifest <package.xml>` (`-x`) deploys the components of a manifest file, and `--post-destructive-changes <destructiveChanges.xml>` deletes the components of a destructive changes manifest after the deployment, as sfdx-git-delta writes them. When the files list no components and no data set or deployment plan is given, the command prints "Nothing to deploy", starts no checkout and exits with 0. Manifests with the wildcard `*` are refused. `--manifest` can't be used with `--metadata`, and `--post-destructive-changes` can't be used with `--metadata-to-delete` or `--destructive-changes-order`.
+- `sf prodly checkout --pre-destructive-changes <destructiveChangesPre.xml>` deletes the components of a destructive changes manifest before the deployment. It follows the same rules as `--post-destructive-changes`. Unlike `sf project deploy start`, it can't be used together with `--post-destructive-changes`: a checkout deletes its components either before or after the deployment.
+- `sf prodly checkout --wait` (`-w`) waits for the metadata deployment or validation to finish, printing each change of status, and exits with a non-zero code unless the result is `Success`, with Prodly's error and a link to the deployment result. When Apex tests failed, the error lists up to 10 of them as `Class.method: message` and says how many more failed. A validation prints its validation ID for `--validation-id`. Only the metadata part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns right away. There's no time limit; set one in your pipeline. The command fails when it can't read the job 20 times in a row, at least 10 minutes.
+- `sf prodly checkout` prints the ID of the job's Deployment Result record and a link to it in Prodly, once Prodly has created it, usually within about 10 seconds.
+- `sf prodly get job` shows the IDs of the job's Deployment and Deployment Result records once Prodly has created them, lists the Apex tests that failed, and prints the status and result of the whole deployment, metadata and data, such as `Deployment result: Finished / Success`. Its `--json` output has a link to the Deployment Result and the result of a checkout's metadata part. A `COMPLETED` job isn't necessarily successful, and its data may still be deploying: `deploymentResult` tells whether the whole deployment has finished and how it ended, and `metadata.result` (`Success` when the metadata succeeded) holds the metadata outcome.
+- API errors show Prodly's error code, the error's details and the request ID, for example `Error (NOT_FOUND): …` followed by `Request ID: …`. Give the request ID to Prodly support.
+
+### Changed
+
+- `prodly:jobs` is now `sf prodly get job` (also `sf prodly job get`), and `-j`/`--job` is now `-i`/`--job-id`.
+- Every command now takes the Prodly control org with `-c`/`--control-org` instead of `-v`/`--target-dev-hub`. The control org no longer has to be a Dev Hub. The flag is required and has no default; it doesn't fall back to the `target-dev-hub` or `target-org` configuration variables.
+- `sf prodly checkout` deploys to the managed instance given by `-i`/`--instance-id`, which is now required, as is `-n`/`--name`. It no longer takes the destination org with `-o`/`--target-org`.
+- `sf prodly checkout` starts the job and returns without waiting for it, unless you pass `--wait`. Follow the job with `sf prodly get job`.
+- `sf prodly checkout` refuses `--validation` together with `--deployment-plan-id`. Prodly can't validate deployment plans: with the validation flag, the plan's data was still deployed to the managed instance. Validate the metadata or a data set instead.
+- `--json` output now matches the public API:
+  - `sf prodly checkout` returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`, so the job ID is at `.result.job.id`. The deployment result fields are null when Prodly hadn't created the record yet, and `.result.job` is null when there was nothing to deploy. With `--wait`, `.result.metadata` holds the metadata result; when the command fails, the error's `data` holds `jobId`, `deploymentResultId`, `deploymentResultUrl` and `metadata`.
+  - `sf prodly get job` returns the job itself: `.result.status`, `.result.error`, `.result.deploymentId`, `.result.deploymentResultId`, `.result.deploymentResultUrl`, and `.result.metadata` with `status`, `result`, `error`, `validationId`, `salesforceDeploymentId`, `testsFailed` and `failedTests` (up to 10 `{ className, methodName, message }`). `.result.deploymentResult` holds `status`, `result` and `error` of the whole deployment, or null until Prodly has a Deployment Result record. `metadata` is null for data-only checkouts and until Prodly has a record of the metadata deployment. The 1.x `currentStep` field is gone, and `metadata` has a new shape.
+- A job's status is `QUEUED`, `STARTED`, `COMPLETED`, `ABORTED` or `STOPPED`, and the last three are end states. Prodly can add statuses later, so a script that waits for a job shouldn't assume that an unknown status means the job is still running.
+
+### Removed
+
+- `prodly:change-types`, `prodly:checkin`, `prodly:deploy`, `prodly:releases`, `prodly:version`, and `prodly:manage` with all its modes (manage, unmanage, refresh, list). They will return on the public API in later releases.
+
+### Migrating from 1.x
+
+| 1.x                                                                                         | 2.0.0                                                                |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `sf prodly:jobs -j <id> -v <control-org>`                                                   | `sf prodly get job --job-id <id> --control-org <control-org>`        |
+| `sf prodly:manage --list -v <control-org>`                                                  | `sf prodly list instance --control-org <control-org>`                |
+| `sf prodly:branch-folders -l -v <control-org>`                                              | `sf prodly list branch-folder --control-org <control-org>`           |
+| `-v`/`--target-dev-hub <control-org>`                                                       | `-c`/`--control-org <control-org>`                                   |
+| checkout `-o`/`--target-org <destination>`                                                  | `-i`/`--instance-id <id>` (find it with `sf prodly list instance`)   |
+| checkout `-i`/`--instance`                                                                  | `-i`/`--instance-id`                                                 |
+| checkout `-t`/`--dataset`                                                                   | `--data-set-id`                                                      |
+| checkout `-p`/`--plan`                                                                      | `--deployment-plan-id`                                               |
+| checkout `-f`/`--data-folder`                                                               | `--data-folder-id` (find it with `sf prodly list branch-folder`)     |
+| checkout `--metadata-folder`                                                                | `--metadata-folder-id` (find it with `sf prodly list branch-folder`) |
+| checkout `-e`/`--deactivate`                                                                | `-e`/`--deactivate-events`                                           |
+| checkout `-l`/`--simulation`                                                                | `--validation` (not with `--deployment-plan-id`)                     |
+| checkout `-m`/`--metadata-quick-select-components '[{"type":"ApexClass","ids":["A","B"]}]'` | `-m`/`--metadata ApexClass:A --metadata ApexClass:B`                 |
+| checkout `-d`/`--metadata-quick-select-components-to-delete '<JSON>'`                       | `-d`/`--metadata-to-delete Type:Name`, repeated per component        |
+| checkout `--destructive-changes-order pre` or `post`                                        | `--destructive-changes-order Pre` or `Post`                          |
+| checkout `-r`/`--test-option`                                                               | `-l`/`--test-level`                                                  |
+| checkout `-a`/`--apex-test-classes A,B`                                                     | `-t`/`--tests A --tests B`                                           |
+
+`-b`/`--branch`, `-z`/`--notes`, `-q`/`--filter` and `--[no-]metadata-rollback-on-failure` (still true by default) are unchanged.
+
+`sf prodly list instance --json` returns the instances at `.result.items[]` instead of `.result.instances[]`, and renames these fields:
+
+| 1.x                  | 2.0.0       |
+| -------------------- | ----------- |
+| `instanceName`       | `name`      |
+| `instanceUrl`        | `url`       |
+| `platformInstanceId` | `orgId`     |
+| `controlInstance`    | `isControl` |
+| `instanceType`       | `type`      |
+
+`id` and `connectionId` are unchanged. `name` and `url` now come from the instance itself instead of its connection record, so they're filled in even when the connection record has been deleted; 1.x showed them empty then.
+
+`sf prodly list branch-folder --json` returns the folders at `.result.items[]` instead of a bare array at `.result[]`, and renames these fields:
+
+| 1.x          | 2.0.0  |
+| ------------ | ------ |
+| `folderPath` | `path` |
+| `folderType` | `type` |
+
+`id` and `isDefault` are unchanged.
+
 ## [1.8.0] - 2026-10-20
 
 ### Added

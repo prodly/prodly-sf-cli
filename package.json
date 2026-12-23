@@ -1,7 +1,7 @@
 {
   "name": "prodlysfcli",
   "description": "A plugin which provides Prodly application commands on top of the Salesforce CLI.",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "author": "Prodly Inc.",
   "repository": {
     "type": "git",
@@ -13,25 +13,28 @@
   "dependencies": {
     "@oclif/core": "5.1.2",
     "@salesforce/core": "9.3.0",
-    "@salesforce/sf-plugins-core": "13.0.4"
+    "@salesforce/sf-plugins-core": "13.0.4",
+    "xml2js": "^0.6.2"
   },
   "devDependencies": {
     "@oclif/plugin-command-snapshot": "^6.0.2",
-    "@salesforce/cli-plugins-testkit": "^5.3.67",
     "@salesforce/dev-scripts": "^14.0.0",
     "@types/chai": "^4.3.17",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22",
     "@types/sinon": "^10.0.20",
+    "@types/xml2js": "^0.4.14",
+    "chai": "^4.5.0",
     "eslint": "^10.11.0",
     "eslint-config-salesforce-typescript": "^7.0.0",
     "eslint-plugin-sf-plugin": "^3.0.1",
     "oclif": "^6.0.2",
+    "sinon": "^17.0.2",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
-  "resolutions": {
-    "@types/node": "^22.0.0",
+  "overrides": {
+    "@types/node": "$@types/node",
     "http-cache-semantics": "^4.3.0",
     "serialize-javascript": "^7.0.3",
     "uuid": "^11.1.1"
@@ -46,7 +49,6 @@
     "/lib",
     "/messages",
     "/npm-shrinkwrap.json",
-    "/oclif.lock",
     "/oclif.manifest.json"
   ],
   "keywords": [
@@ -63,11 +65,20 @@
     "bin": "sf",
     "topicSeparator": " ",
     "devPlugins": [
-      "@oclif/plugin-help"
+      "@oclif/plugin-help",
+      "@oclif/plugin-command-snapshot"
     ],
     "topics": {
       "prodly": {
-        "description": "Prodly application commands."
+        "description": "Deploy with Prodly from your version control branches.",
+        "subtopics": {
+          "get": {
+            "description": "Get a single Prodly resource, such as a job."
+          },
+          "list": {
+            "description": "List Prodly resources, such as managed instances and branch folders."
+          }
+        }
       }
     },
     "flexibleTaxonomy": true
@@ -82,10 +93,9 @@
     "link-check": "wireit",
     "lint": "wireit",
     "postpack": "sf-clean --ignore-signing-artifacts",
-    "prepack": "sf-prepack",
-    "prepare": "sf-install",
+    "prepack": "npm run build && oclif manifest && node -e \"require('node:fs').copyFileSync('package-lock.json', 'npm-shrinkwrap.json')\"",
+    "prepare": "husky install",
     "test": "wireit",
-    "test:nuts": "nyc mocha \"**/*.nut.ts\" --slow 4500 --timeout 600000 --parallel",
     "test:only": "wireit",
     "version": "oclif readme"
   },
@@ -147,6 +157,8 @@
       "dependencies": [
         "test:compile",
         "test:only",
+        "test:deprecation-policy",
+        "test:json-schema",
         "lint"
       ]
     },
@@ -164,17 +176,6 @@
         ".nycrc"
       ],
       "output": []
-    },
-    "test:command-reference": {
-      "command": "node --loader ts-node/esm --no-warnings=ExperimentalWarning \"./bin/dev.js\" commandreference:generate --erroronwarnings",
-      "files": [
-        "src/**/*.ts",
-        "messages/**",
-        "package.json"
-      ],
-      "output": [
-        "tmp/root"
-      ]
     },
     "test:deprecation-policy": {
       "command": "node --loader ts-node/esm --no-warnings=ExperimentalWarning \"./bin/dev.js\" snapshot:compare",
