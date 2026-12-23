@@ -8,6 +8,7 @@ const messages = Messages.loadMessages('prodlysfcli', 'api');
 export const API_URL_ENV_VAR = 'PRODLY_API_URL';
 export const PRODUCTION_API_URL = 'https://app-web.prodly.co';
 const BASE_PATH = '/api/public/v1';
+const READ_TIMEOUT_MS = 60_000;
 
 const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -99,6 +100,8 @@ const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> =
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      // Only reads: a checkout that times out here may already have started.
+      signal: method === 'GET' ? AbortSignal.timeout(READ_TIMEOUT_MS) : undefined,
     });
   } catch (error) {
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;

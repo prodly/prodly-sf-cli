@@ -150,7 +150,7 @@ Wait for the metadata deployment or validation to finish, and fail unless it suc
 
 Checks the job every 30 seconds and prints each change of status. The command exits with code 0 when the metadata result is Success, and otherwise with a non-zero code and Prodly's error, so that a pipeline step fails with the deployment. A validation prints its validation ID, for --validation-id in the deployment that follows.
 
-There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. If the job can't be read 20 times in a row, about 10 minutes, the command fails; the deployment itself continues in Prodly. Only the metadata part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns right away.
+There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. If the job can't be read 20 times in a row, at least 10 minutes, the command fails; the deployment itself continues in Prodly. Only the metadata part is waited for: a checkout with data and metadata returns when the metadata is done, and a data-only checkout returns right away.
 
 # examples
 

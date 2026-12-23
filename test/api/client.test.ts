@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { AddressInfo } from 'node:net';
 import { Org, SfError } from '@salesforce/core';
 import { TestContext } from '@salesforce/core/testSetup';
 import { expect } from 'chai';
@@ -83,6 +85,39 @@ describe('api client', () => {
     expect(init.method).to.equal('POST');
     expect(init.body).to.equal('{"instanceId":"i-1","name":"n"}');
     expect(headers['Content-Type']).to.equal('application/json');
+  });
+
+  for (const answer of ['nothing', 'an unfinished body']) {
+    it(`gives up on a GET after a minute when the server sends ${answer}`, async () => {
+      const server = createServer((_req, res) => {
+        if (answer !== 'nothing') res.writeHead(200, { 'Content-Type': 'application/json' }).write('{"id":');
+      });
+      await new Promise<void>((resolve) => {
+        server.listen(0, resolve);
+      });
+      process.env[API_URL_ENV_VAR] = `http://localhost:${(server.address() as AddressInfo).port}`;
+      fetchStub.callThrough();
+      const shortTimeout = AbortSignal.timeout(100);
+      const timeout = $$.SANDBOX.stub(AbortSignal, 'timeout').returns(shortTimeout);
+
+      try {
+        const error = await expectError(() => api.request({ org, method: 'GET', path: '/jobs/job-1' }));
+
+        expect(error.message).to.include('timeout');
+        expect(timeout.calledOnceWithExactly(60_000)).to.equal(true);
+      } finally {
+        server.closeAllConnections();
+        server.close();
+      }
+    });
+  }
+
+  it('sets no time limit on a POST, which Prodly may already have accepted', async () => {
+    fetchStub.resolves(new Response('{}', { status: 202 }));
+
+    await api.request({ org, method: 'POST', path: '/checkout', body: {} });
+
+    expect(lastRequest().init.signal).to.equal(undefined);
   });
 
   it(`sends the request to the base URL in ${API_URL_ENV_VAR}`, async () => {
