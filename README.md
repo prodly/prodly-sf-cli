@@ -42,10 +42,88 @@ sf plugins
 
 <!-- commands -->
 
+- [`sf prodly checkin`](#sf-prodly-checkin)
 - [`sf prodly checkout`](#sf-prodly-checkout)
+- [`sf prodly deploy`](#sf-prodly-deploy)
 - [`sf prodly get job`](#sf-prodly-get-job)
 - [`sf prodly list branch-folder`](#sf-prodly-list-branch-folder)
 - [`sf prodly list instance`](#sf-prodly-list-instance)
+
+## `sf prodly checkin`
+
+Commit data, metadata or both from a managed instance to a version control branch.
+
+```
+USAGE
+  $ sf prodly checkin -c <value> -i <value> --commit-message <value> [--json] [--flags-dir <value>] [-b <value>] [-z
+    <value>] [-q <value> [--data-set-id <value> | --deployment-plan-id <value>]] [--data-folder-id <value>] [-m
+    <value>... | -x <value>] [--metadata-folder-id <value>]
+
+FLAGS
+  -b, --branch=<value>          Version control branch to commit to; defaults to the managed instance's branch.
+  -c, --control-org=<value>     (required) Username or alias of the Prodly control org.
+  -i, --instance-id=<value>     (required) ID of the managed instance to commit from.
+  -z, --notes=<value>           Notes for the check-in.
+      --commit-message=<value>  (required) Message of the commit.
+
+METADATA FLAGS
+  -m, --metadata=<value>...         Metadata component to check in, in the form Type:Name.
+  -x, --manifest=<value>            Manifest file (package.xml) that lists the metadata components to check in.
+      --metadata-folder-id=<value>  ID of the branch folder to write metadata to. Run "prodly list branch-folder" to
+                                    find it.
+
+DATA FLAGS
+  -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
+                                    filter.
+      --data-folder-id=<value>      ID of the branch folder to write data to. Run "prodly list branch-folder" to find
+                                    it.
+      --data-set-id=<value>         Record ID of the data set to check in.
+      --deployment-plan-id=<value>  Record ID of the deployment plan to check in.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Commit data, metadata or both from a managed instance to a version control branch.
+
+  Starts a check-in job in Prodly and prints its job ID and a link to its deployment result. The check-in commits a data
+  set or a deployment plan, metadata components, or both, from the managed instance to the branch. Run "prodly list
+  instance" to find the instance ID, and "prodly get job" to follow the job.
+
+  The managed instance must belong to the Prodly account of the control org.
+
+EXAMPLES
+  Commit a data set to the managed instance's branch, using the control org with the alias my-control-org:
+
+    $ sf prodly checkin --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --commit-message "Sprint 12 config" --data-set-id a0B5g00000AbCdEEAZ
+
+  Commit two Apex classes to a named branch:
+
+    $ sf prodly checkin --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --commit-message "Pricing service" --branch feature/pricing --metadata ApexClass:PricingService --metadata \
+      ApexClass:PricingRules
+
+  Commit the components of a manifest file to a chosen metadata folder:
+
+    $ sf prodly checkin --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --commit-message "Release 12 metadata" --manifest manifest/package.xml --metadata-folder-id a3d5g00000BbBbBAAA
+
+FLAG DESCRIPTIONS
+  -m, --metadata=<value>...  Metadata component to check in, in the form Type:Name.
+
+    Give the metadata type and the component's full name, such as ApexClass:MyClass or CustomObject:Invoice__c. Repeat
+    the flag for each component.
+
+  -x, --manifest=<value>  Manifest file (package.xml) that lists the metadata components to check in.
+
+    Use it instead of --metadata. Every component must be listed by name; a wildcard (*) member isn't accepted. When the
+    manifest lists no components and no data set or deployment plan is given, the command starts no check-in, prints
+    "Nothing to check in" and exits with code 0.
+```
+
+_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/checkin.ts)_
 
 ## `sf prodly checkout`
 
@@ -255,6 +333,136 @@ FLAG DESCRIPTIONS
 ```
 
 _See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/checkout.ts)_
+
+## `sf prodly deploy`
+
+Deploy data, metadata or both from one managed instance to another.
+
+```
+USAGE
+  $ sf prodly deploy -c <value> --source-instance-id <value> --target-instance-id <value> -n <value> [--json]
+    [--flags-dir <value>] [-z <value>] [--validation | --deployment-plan-id <value>] [-e] [-q <value> [--data-set-id
+    <value> | ]] [-m <value>... | -x <value>] [-t <value>... -l
+    NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests] [--metadata-rollback-on-failure] [-w]
+
+FLAGS
+  -c, --control-org=<value>         (required) Username or alias of the Prodly control org.
+  -n, --name=<value>                (required) Name of the deployment.
+  -w, --wait                        Wait for the metadata deployment or validation to finish, and fail unless it
+                                    succeeds.
+  -z, --notes=<value>               Notes for the deployment.
+      --source-instance-id=<value>  (required) ID of the managed instance to deploy from.
+      --target-instance-id=<value>  (required) ID of the managed instance to deploy to.
+      --validation                  Run the deployment as a validation, which checks the data set and metadata without
+                                    changing the target managed instance.
+
+DATA FLAGS
+  -e, --deactivate-events           Deactivate all events while the data set or deployment plan is deployed.
+  -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
+                                    filter.
+      --data-set-id=<value>         Record ID of the data set to deploy.
+      --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
+
+METADATA FLAGS
+  -l, --test-level=<option>                Deployment Apex testing level.
+                                           <options: NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests>
+  -m, --metadata=<value>...                Metadata component to deploy, in the form Type:Name.
+  -t, --tests=<value>...                   Apex test class to run when --test-level is RunSpecifiedTests.
+  -x, --manifest=<value>                   Manifest file (package.xml) that lists the metadata components to deploy.
+      --[no-]metadata-rollback-on-failure  Roll back all metadata changes if any component fails to deploy.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Deploy data, metadata or both from one managed instance to another.
+
+  Starts a deployment job in Prodly and prints its job ID and a link to its deployment result. The deployment moves a
+  data set or a deployment plan, metadata components, or both, from the source managed instance to the target managed
+  instance. Run "prodly list instance" to find the instance IDs, and "prodly get job" to follow the job, or use --wait
+  to wait for the metadata deployment.
+
+  Both managed instances must belong to the Prodly account of the control org. Prodly deletes metadata only on a
+  checkout: to delete components, use "prodly checkout".
+
+EXAMPLES
+  Deploy a data set from one managed instance to another, using the control org with the alias my-control-org:
+
+    $ sf prodly deploy --control-org my-control-org --source-instance-id 3c8f2a71-6d4e-4b9a-9f15-2e7d0c4a8b13 \
+      --target-instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name "Sprint 12 config" --data-set-id \
+      a0B5g00000AbCdEEAZ
+
+  Deploy a deployment plan, and deactivate events during the deployment:
+
+    $ sf prodly deploy --control-org my-control-org --source-instance-id 3c8f2a71-6d4e-4b9a-9f15-2e7d0c4a8b13 \
+      --target-instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name "Release 12" --deployment-plan-id \
+      a0C5g00000XyZaBEAZ --deactivate-events
+
+  Validate two Apex classes with their test class, waiting for the result:
+
+    $ sf prodly deploy --control-org my-control-org --source-instance-id 3c8f2a71-6d4e-4b9a-9f15-2e7d0c4a8b13 \
+      --target-instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name "Pricing service check" --metadata \
+      ApexClass:PricingService --metadata ApexClass:PricingRules --test-level RunSpecifiedTests --tests \
+      PricingServiceTest --validation --wait
+
+  Deploy the components of a manifest file and wait for the result:
+
+    $ sf prodly deploy --control-org my-control-org --source-instance-id 3c8f2a71-6d4e-4b9a-9f15-2e7d0c4a8b13 \
+      --target-instance-id f50616b6-57b1-4941-802f-ee0e2506f217 --name "Release 12 metadata" --manifest \
+      manifest/package.xml --test-level RunLocalTests --wait
+
+FLAG DESCRIPTIONS
+  -e, --deactivate-events  Deactivate all events while the data set or deployment plan is deployed.
+
+    Needs --data-set-id or --deployment-plan-id: Prodly deactivates events only while it deploys data, not metadata.
+
+  -l, --test-level=NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests  Deployment Apex testing level.
+
+    When not given, Salesforce runs no tests, except for deployments of Apex classes or triggers to production, where it
+    runs the local tests. Local tests are the tests that don't come from a managed package.
+
+  -m, --metadata=<value>...  Metadata component to deploy, in the form Type:Name.
+
+    Give the metadata type and the component's full name, such as ApexClass:MyClass or CustomObject:Invoice__c. Repeat
+    the flag for each component.
+
+  -w, --wait  Wait for the metadata deployment or validation to finish, and fail unless it succeeds.
+
+    Checks the job every 30 seconds and prints each change of status. The command exits with code 0 when the metadata
+    result is Success, and otherwise with a non-zero code and Prodly's error, so that a pipeline step fails with the
+    deployment.
+
+    There's no time limit: set one in your pipeline, such as timeout-minutes in GitHub Actions. If the job can't be read
+    20 times in a row, at least 10 minutes, the command fails; the deployment itself continues in Prodly. Only the
+    metadata part is waited for: a deployment with data and metadata returns when the metadata is done, and a data-only
+    deployment returns right away.
+
+  -x, --manifest=<value>  Manifest file (package.xml) that lists the metadata components to deploy.
+
+    Use it instead of --metadata, for example with the package.xml that sfdx-git-delta writes. Every component must be
+    listed by name; a wildcard (*) member isn't accepted. When the manifest lists no components and no data set or
+    deployment plan is given, the command starts no deployment, prints "Nothing to deploy" and exits with code 0.
+
+  --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
+
+    Prodly can't validate a deployment plan, so this flag can't be used with --validation.
+
+  --[no-]metadata-rollback-on-failure  Roll back all metadata changes if any component fails to deploy.
+
+    On by default. Use --no-metadata-rollback-on-failure to keep the components that deployed. This works in sandboxes
+    and scratch orgs only; deployments to production always roll back.
+
+  --validation
+
+    Run the deployment as a validation, which checks the data set and metadata without changing the target managed
+    instance.
+
+    Prodly can't validate a deployment plan, so --validation can't be used with --deployment-plan-id: validate the
+    metadata or a data set instead.
+```
+
+_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/deploy.ts)_
 
 ## `sf prodly get job`
 

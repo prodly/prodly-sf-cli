@@ -37,6 +37,39 @@ export type CheckoutRequest = {
   };
 };
 
+export type DeploymentRequest = {
+  sourceInstanceId: string;
+  targetInstanceId: string;
+  name: string;
+  notes?: string;
+  dataSetId?: string;
+  deploymentPlanId?: string;
+  queryFilter?: QueryFilter;
+  validation?: boolean;
+  deactivateEvents?: boolean;
+  metadata?: {
+    components?: MetadataComponent[];
+    testLevel?: TestLevel;
+    apexTestClasses?: string[];
+    rollbackOnFailure?: boolean;
+  };
+};
+
+export type CheckinRequest = {
+  instanceId: string;
+  commitMessage: string;
+  branch?: string;
+  notes?: string;
+  dataSetId?: string;
+  deploymentPlanId?: string;
+  queryFilter?: QueryFilter;
+  dataFolder?: string;
+  metadataFolder?: string;
+  metadata?: {
+    components?: MetadataComponent[];
+  };
+};
+
 // The API passes on statuses the backend adds later; `string & {}` keeps the known values in autocomplete.
 export type JobStatus = 'QUEUED' | 'STARTED' | 'COMPLETED' | 'ABORTED' | 'STOPPED' | (string & {});
 
@@ -58,7 +91,7 @@ export type Job = {
   deploymentId: string | null;
   deploymentResultId: string | null;
   deploymentResultUrl: string | null;
-  /** The metadata part of a checkout. Null for other operations, data-only checkouts, and until Prodly has a record. */
+  /** The metadata part of a checkout, deployment or check-in. Null for other operations, runs without metadata, and until Prodly has a record. */
   metadata: JobMetadata | null;
   /** The outcome of the whole deployment, metadata and data. Null until Prodly has a Deployment Result record. */
   deploymentResult?: DeploymentResult | null;

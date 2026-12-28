@@ -1,5 +1,39 @@
 # Changelog
 
+## [2.1.0] - Unreleased
+
+`sf prodly deploy` and `sf prodly checkin` return on Prodly's public API, with the same conventions as the 2.0.0 commands. Their 1.x command lines have to be updated; see "Migrating from 1.x" below.
+
+### Added
+
+- `sf prodly deploy` deploys a data set or a deployment plan, metadata components, or both, from the managed instance given by `--source-instance-id` to the one given by `--target-instance-id`. Both flags and `-n`/`--name` are required. It takes the same flags as `sf prodly checkout` for the notes, the data, the metadata, the tests, validation and events, including `-x`/`--manifest` and `-w`/`--wait`, with the same rules (`-e`/`--deactivate-events` only with `--data-set-id` or `--deployment-plan-id`), and like `sf prodly checkout` it prints the job ID and a link to the deployment result. It has no flags to delete metadata: Prodly deletes metadata only on a checkout. With `--json` it returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`, and `metadata` with `--wait`, as `sf prodly checkout` does.
+- `sf prodly checkin` commits a data set or a deployment plan, metadata components, or both, from the managed instance given by `-i`/`--instance-id` to a branch, with the commit message given by `--commit-message`. Both flags are required. It takes `-b`/`--branch`, `-z`/`--notes`, `--data-set-id`, `--deployment-plan-id`, `-q`/`--filter`, `--data-folder-id`, `--metadata-folder-id`, `-m`/`--metadata` and `-x`/`--manifest`, prints the job ID and the link to the check-in's deployment result in Prodly, and with `--json` returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`. It has no `--wait`.
+- On both commands, a manifest that lists no components, with no data set or deployment plan, starts no job: the command prints "Nothing to deploy" or "Nothing to check in", exits with 0, and `.result.job` is null.
+
+### Migrating from 1.x
+
+`sf prodly deploy` no longer manages an org: both instances must already be managed, and `--source-instance-id` and `--target-instance-id` are required. 1.x took the control org as the source and the `--target-org` org as the destination when they were left out. `sf prodly checkin` requires `--instance-id`; 1.x took the instance of the `--target-org` org. Data sets and deployment plans are given by record ID only, and `--json` returns the job ID at `.result.job.id` instead of `.result.jobId`.
+
+| 1.x                                                                            | 2.1.0                                                           |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `-v`/`--target-dev-hub <control-org>`                                          | `-c`/`--control-org <control-org>`                              |
+| `-o`/`--target-org`                                                            | Removed                                                         |
+| deploy `-s`/`--source`                                                         | `--source-instance-id` (find it with `sf prodly list instance`) |
+| deploy `-d`/`--destination`                                                    | `--target-instance-id` (find it with `sf prodly list instance`) |
+| deploy `-b`/`--label`                                                          | Removed                                                         |
+| deploy `-l`/`--simulation`                                                     | `--validation` (not with `--deployment-plan-id`)                |
+| deploy `-e`/`--deactivate`                                                     | `-e`/`--deactivate-events` (only with a data set or plan)       |
+| deploy `-r`/`--test-option`                                                    | `-l`/`--test-level`                                             |
+| deploy `-a`/`--apex-test-classes A,B`                                          | `-t`/`--tests A --tests B`                                      |
+| checkin `-i`/`--instance`                                                      | `-i`/`--instance-id`                                            |
+| checkin `-c`/`--comment`                                                       | `--commit-message`                                              |
+| checkin `-f`/`--data-folder`, `--metadata-folder`                              | `--data-folder-id`, `--metadata-folder-id`                      |
+| `-t`/`--dataset`                                                               | `--data-set-id`                                                 |
+| `-p`/`--plan`                                                                  | `--deployment-plan-id`                                          |
+| `-m`/`--metadata-quick-select-components '[{"type":"ApexClass","ids":["A"]}]'` | `-m`/`--metadata ApexClass:A`, repeated per component           |
+
+`-n`/`--name`, `-b`/`--branch` on checkin, `-z`/`--notes`, `-q`/`--filter` and deploy's `--[no-]metadata-rollback-on-failure` (still true by default) are unchanged.
+
 ## [2.0.0] - Unreleased
 
 2.0.0 is a breaking release. The commands now call Prodly's public API at `https://app-web.prodly.co` instead of the Prodly managed package's Apex REST endpoints, and they follow the Salesforce CLI's command and flag conventions. Scripts written for 1.x have to be updated; see "Migrating from 1.x" below. To keep using a removed command, stay on 1.8.0.

@@ -1,6 +1,29 @@
 [
   {
     "alias": [],
+    "command": "prodly:checkin",
+    "flagAliases": [],
+    "flagChars": ["b", "c", "i", "m", "q", "x", "z"],
+    "flags": [
+      "branch",
+      "commit-message",
+      "control-org",
+      "data-folder-id",
+      "data-set-id",
+      "deployment-plan-id",
+      "filter",
+      "flags-dir",
+      "instance-id",
+      "json",
+      "manifest",
+      "metadata",
+      "metadata-folder-id",
+      "notes"
+    ],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
     "command": "prodly:checkout",
     "flagAliases": [],
     "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "q", "t", "w", "x", "z"],
@@ -30,6 +53,33 @@
       "tests",
       "validation",
       "validation-id",
+      "wait"
+    ],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:deploy",
+    "flagAliases": [],
+    "flagChars": ["c", "e", "l", "m", "n", "q", "t", "w", "x", "z"],
+    "flags": [
+      "control-org",
+      "data-set-id",
+      "deactivate-events",
+      "deployment-plan-id",
+      "filter",
+      "flags-dir",
+      "json",
+      "manifest",
+      "metadata",
+      "metadata-rollback-on-failure",
+      "name",
+      "notes",
+      "source-instance-id",
+      "target-instance-id",
+      "test-level",
+      "tests",
+      "validation",
       "wait"
     ],
     "plugin": "prodlysfcli"
