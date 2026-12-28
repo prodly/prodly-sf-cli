@@ -46,8 +46,12 @@ sf plugins
 - [`sf prodly checkout`](#sf-prodly-checkout)
 - [`sf prodly deploy`](#sf-prodly-deploy)
 - [`sf prodly get job`](#sf-prodly-get-job)
+- [`sf prodly link branch`](#sf-prodly-link-branch)
 - [`sf prodly list branch-folder`](#sf-prodly-list-branch-folder)
 - [`sf prodly list instance`](#sf-prodly-list-instance)
+- [`sf prodly manage instance`](#sf-prodly-manage-instance)
+- [`sf prodly unlink branch`](#sf-prodly-unlink-branch)
+- [`sf prodly unmanage instance`](#sf-prodly-unmanage-instance)
 
 ## `sf prodly checkin`
 
@@ -504,6 +508,50 @@ EXAMPLES
 
 _See code: [src/commands/prodly/get/job.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/get/job.ts)_
 
+## `sf prodly link branch`
+
+Link a managed instance to a version control branch.
+
+```
+USAGE
+  $ sf prodly link branch -c <value> -i <value> --source-branch <value> [--json] [--flags-dir <value>] [--new-branch
+    <value>]
+
+FLAGS
+  -c, --control-org=<value>    (required) Username or alias of the Prodly control org.
+  -i, --instance-id=<value>    (required) ID of the managed instance to link. Run "prodly list instance" to find it.
+      --new-branch=<value>     Name of a new branch to create from --source-branch and link the instance to.
+      --source-branch=<value>  (required) Branch to link the instance to, or with --new-branch, the branch to create the
+                               new branch from.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Link a managed instance to a version control branch.
+
+  Starts a job that links the managed instance given by --instance-id to a branch of the Prodly account's version
+  control repository, and prints its job ID. Run "prodly get job" to follow the job.
+
+  Without --new-branch, the instance is linked to --source-branch. With --new-branch, Prodly creates that branch from
+  --source-branch and links the instance to it. To change the branch of an instance, unlink the current one first with
+  "prodly unlink branch". If --source-branch doesn't exist, the job ends as ABORTED.
+
+EXAMPLES
+  Link an instance to the branch uat, using the control org with the alias my-control-org:
+
+    $ sf prodly link branch --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --source-branch uat
+
+  Create the branch feature/pricing from main and link an instance to it:
+
+    $ sf prodly link branch --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --source-branch main --new-branch feature/pricing
+```
+
+_See code: [src/commands/prodly/link/branch.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/link/branch.ts)_
+
 ## `sf prodly list branch-folder`
 
 List the branch folders of a Prodly account.
@@ -576,6 +624,124 @@ EXAMPLES
 ```
 
 _See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/instance.ts)_
+
+## `sf prodly manage instance`
+
+Manage a Salesforce org in a Prodly account.
+
+```
+USAGE
+  $ sf prodly manage instance -c <value> -o <value> --label <value> [--json] [--flags-dir <value>] [-i <value>]
+
+FLAGS
+  -c, --control-org=<value>    (required) Username or alias of the Prodly control org.
+  -i, --connection-id=<value>  Record ID of an existing Prodly connection to the org.
+  -o, --target-org=<value>     (required) Username or alias of the org to manage.
+      --label=<value>          (required) Name of the managed instance in Prodly, unique in the account (up to 80
+                               characters).
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Manage a Salesforce org in a Prodly account.
+
+  Starts a job that adds the org given by --target-org to the managed instances of the control org's Prodly account, and
+  prints its job ID. Run "prodly get job" to follow the job and "prodly list instance" to find the new instance's ID.
+
+  With --connection-id, Prodly manages the org through that existing connection. Without it, the command sends the org's
+  ID, instance URL, username and type, and Prodly creates a connection named after --label that signs in as that
+  username; the command never sends the org's access token.
+
+  Prodly signs in to the org through the Prodly Deployment connected app, so the app must be approved in the org first:
+  an admin pre-authorizes it, or someone signs in to the org once through Prodly. A connection given by --connection-id
+  that already works needs nothing more.
+
+  To link the new instance to a version control branch, run "prodly link branch" once the job has finished.
+
+EXAMPLES
+  Manage the org with the alias my-uat-sandbox as "UAT", using the control org with the alias my-control-org:
+
+    $ sf prodly manage instance --control-org my-control-org --target-org my-uat-sandbox --label UAT
+
+  Manage the org through an existing connection:
+
+    $ sf prodly manage instance --control-org my-control-org --target-org my-uat-sandbox --label UAT --connection-id \
+      a085g00000CoNnEAAV
+```
+
+_See code: [src/commands/prodly/manage/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/manage/instance.ts)_
+
+## `sf prodly unlink branch`
+
+Unlink a managed instance from its version control branch.
+
+```
+USAGE
+  $ sf prodly unlink branch -c <value> -i <value> [--json] [--flags-dir <value>]
+
+FLAGS
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+  -i, --instance-id=<value>  (required) ID of the managed instance to unlink. Run "prodly list instance" to find it.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Unlink a managed instance from its version control branch.
+
+  Removes the link between the managed instance given by --instance-id and its version control branch in the control
+  org's Prodly account. The branch itself stays in the repository.
+
+EXAMPLES
+  Unlink an instance from its branch, using the control org with the alias my-control-org:
+
+    $ sf prodly unlink branch --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217
+```
+
+_See code: [src/commands/prodly/unlink/branch.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/unlink/branch.ts)_
+
+## `sf prodly unmanage instance`
+
+Stop managing an instance in a Prodly account.
+
+```
+USAGE
+  $ sf prodly unmanage instance -c <value> -i <value> [--json] [--flags-dir <value>] [--no-prompt]
+
+FLAGS
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+  -i, --instance-id=<value>  (required) ID of the managed instance to stop managing. Run "prodly list instance" to find
+                             it.
+      --no-prompt            Don't ask for confirmation.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Stop managing an instance in a Prodly account.
+
+  Removes the managed instance given by --instance-id from the control org's Prodly account. This can't be undone:
+  Prodly also deletes the instance's record mappings. The connection to the org stays.
+
+  The command asks you to type the instance ID to confirm. --no-prompt skips the question; it's required with --json and
+  wherever the command can't ask, such as in a CI job.
+
+EXAMPLES
+  Unmanage an instance after typing its ID to confirm, using the control org with the alias my-control-org:
+
+    $ sf prodly unmanage instance --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217
+
+  Unmanage an instance without a question, as in a CI job:
+
+    $ sf prodly unmanage instance --control-org my-control-org --instance-id f50616b6-57b1-4941-802f-ee0e2506f217 \
+      --no-prompt
+```
+
+_See code: [src/commands/prodly/unmanage/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/unmanage/instance.ts)_
 
 <!-- commandsstop -->
 

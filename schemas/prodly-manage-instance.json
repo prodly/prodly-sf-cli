@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyManageInstanceResult",
+  "definitions": {
+    "ProdlyManageInstanceResult": {
+      "$ref": "#/definitions/JobStarted"
+    },
+    "JobStarted": {
+      "type": "object",
+      "properties": {
+        "job": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/definitions/JobStatus"
+            }
+          },
+          "required": ["id", "status"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["job"],
+      "additionalProperties": false
+    },
+    "JobStatus": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "enum": ["QUEUED", "STARTED", "COMPLETED", "ABORTED", "STOPPED"]
+        }
+      ]
+    }
+  }
+}

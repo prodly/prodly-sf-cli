@@ -18,7 +18,7 @@ export const USER_AGENT = `prodly-sf-cli/${version}`;
 export type ApiRequest = {
   /** The control org: its token and instance URL authenticate the request. */
   org: Org;
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   /** The path under /api/public/v1, such as /jobs/123. */
   path: string;
   body?: unknown;
@@ -100,7 +100,7 @@ const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> =
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      // Only reads: a checkout that times out here may already have started.
+      // Only reads: a request that changes something may already have been applied when it times out.
       signal: method === 'GET' ? AbortSignal.timeout(READ_TIMEOUT_MS) : undefined,
     });
   } catch (error) {
@@ -113,6 +113,7 @@ const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> =
   }
 
   if (!response.ok) throw await toApiError(response);
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 };
 

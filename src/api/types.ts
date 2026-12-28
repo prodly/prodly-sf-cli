@@ -70,6 +70,21 @@ export type CheckinRequest = {
   };
 };
 
+export type OrgType = 'Production' | 'Sandbox' | 'Scratch Org';
+
+/**
+ * With connectionId, Prodly manages the org through that existing connection. Without it, Prodly creates the
+ * connection from the org's details; the CLI never sends the org's token.
+ */
+export type ManageInstanceRequest =
+  | { orgId: string; label: string; connectionId: string }
+  | { orgId: string; label: string; instanceUrl: string; username: string; orgType: OrgType };
+
+export type LinkBranchRequest = {
+  sourceBranch: string;
+  newBranch?: string;
+};
+
 // The API passes on statuses the backend adds later; `string & {}` keeps the known values in autocomplete.
 export type JobStatus = 'QUEUED' | 'STARTED' | 'COMPLETED' | 'ABORTED' | 'STOPPED' | (string & {});
 

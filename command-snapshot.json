@@ -93,6 +93,14 @@
     "plugin": "prodlysfcli"
   },
   {
+    "alias": [],
+    "command": "prodly:link:branch",
+    "flagAliases": [],
+    "flagChars": ["c", "i"],
+    "flags": ["control-org", "flags-dir", "instance-id", "json", "new-branch", "source-branch"],
+    "plugin": "prodlysfcli"
+  },
+  {
     "alias": ["prodly:list:branch-folders"],
     "command": "prodly:list:branch-folder",
     "flagAliases": [],
@@ -106,6 +114,30 @@
     "flagAliases": [],
     "flagChars": ["c"],
     "flags": ["control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:manage:instance",
+    "flagAliases": [],
+    "flagChars": ["c", "i", "o"],
+    "flags": ["connection-id", "control-org", "flags-dir", "json", "label", "target-org"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:unlink:branch",
+    "flagAliases": [],
+    "flagChars": ["c", "i"],
+    "flags": ["control-org", "flags-dir", "instance-id", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:unmanage:instance",
+    "flagAliases": [],
+    "flagChars": ["c", "i"],
+    "flags": ["control-org", "flags-dir", "instance-id", "json", "no-prompt"],
     "plugin": "prodlysfcli"
   }
 ]

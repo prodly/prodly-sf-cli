@@ -2,13 +2,17 @@
 
 ## [2.1.0] - Unreleased
 
-`sf prodly deploy` and `sf prodly checkin` return on Prodly's public API, with the same conventions as the 2.0.0 commands. Their 1.x command lines have to be updated; see "Migrating from 1.x" below.
+`sf prodly deploy` and `sf prodly checkin` return on Prodly's public API, with the same conventions as the 2.0.0 commands, and `prodly:manage` returns as four commands that each do one thing. Their 1.x command lines have to be updated; see "Migrating from 1.x" below.
 
 ### Added
 
 - `sf prodly deploy` deploys a data set or a deployment plan, metadata components, or both, from the managed instance given by `--source-instance-id` to the one given by `--target-instance-id`. Both flags and `-n`/`--name` are required. It takes the same flags as `sf prodly checkout` for the notes, the data, the metadata, the tests, validation and events, including `-x`/`--manifest` and `-w`/`--wait`, with the same rules (`-e`/`--deactivate-events` only with `--data-set-id` or `--deployment-plan-id`), and like `sf prodly checkout` it prints the job ID and a link to the deployment result. It has no flags to delete metadata: Prodly deletes metadata only on a checkout. With `--json` it returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`, and `metadata` with `--wait`, as `sf prodly checkout` does.
 - `sf prodly checkin` commits a data set or a deployment plan, metadata components, or both, from the managed instance given by `-i`/`--instance-id` to a branch, with the commit message given by `--commit-message`. Both flags are required. It takes `-b`/`--branch`, `-z`/`--notes`, `--data-set-id`, `--deployment-plan-id`, `-q`/`--filter`, `--data-folder-id`, `--metadata-folder-id`, `-m`/`--metadata` and `-x`/`--manifest`, prints the job ID and the link to the check-in's deployment result in Prodly, and with `--json` returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`. It has no `--wait`.
-- On both commands, a manifest that lists no components, with no data set or deployment plan, starts no job: the command prints "Nothing to deploy" or "Nothing to check in", exits with 0, and `.result.job` is null.
+- `sf prodly manage instance` starts a job that adds the org given by `-o`/`--target-org` to the control org's Prodly account under the name given by `--label`, and prints the job ID. With `--connection-id`, Prodly uses that existing connection. Without it, the command sends the org's ID, instance URL, username and type, and Prodly creates the connection; the org's access token is never sent. With `--json` it returns `{ "job": { "id", "status" } }`.
+- `sf prodly unmanage instance` removes the managed instance given by `-i`/`--instance-id`. As in 1.x, it asks you to type the instance ID to confirm. `--no-prompt` skips the question; without it, the command fails instead of waiting with `--json` or when no terminal is attached. With `--json` it returns `{ "instanceId", "unmanaged" }`.
+- `sf prodly link branch` starts a job that links the managed instance given by `-i`/`--instance-id` to `--source-branch`, or with `--new-branch`, to a new branch created from `--source-branch`, and prints the job ID. With `--json` it returns `{ "job": { "id", "status" } }`.
+- `sf prodly unlink branch` removes the link between the managed instance given by `-i`/`--instance-id` and its branch. With `--json` it returns `{ "instanceId" }`.
+- On `sf prodly deploy` and `sf prodly checkin`, a manifest that lists no components, with no data set or deployment plan, starts no job: the command prints "Nothing to deploy" or "Nothing to check in", exits with 0, and `.result.job` is null.
 
 ### Migrating from 1.x
 
@@ -17,7 +21,7 @@
 | 1.x                                                                            | 2.1.0                                                           |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `-v`/`--target-dev-hub <control-org>`                                          | `-c`/`--control-org <control-org>`                              |
-| `-o`/`--target-org`                                                            | Removed                                                         |
+| `-o`/`--target-org`                                                            | Removed, except on `sf prodly manage instance`                  |
 | deploy `-s`/`--source`                                                         | `--source-instance-id` (find it with `sf prodly list instance`) |
 | deploy `-d`/`--destination`                                                    | `--target-instance-id` (find it with `sf prodly list instance`) |
 | deploy `-b`/`--label`                                                          | Removed                                                         |
@@ -33,6 +37,17 @@
 | `-m`/`--metadata-quick-select-components '[{"type":"ApexClass","ids":["A"]}]'` | `-m`/`--metadata ApexClass:A`, repeated per component           |
 
 `-n`/`--name`, `-b`/`--branch` on checkin, `-z`/`--notes`, `-q`/`--filter` and deploy's `--[no-]metadata-rollback-on-failure` (still true by default) are unchanged.
+
+`prodly:manage` is split into one command per mode. Instances and connections are given by ID only. `sf prodly manage instance` and `sf prodly link branch` start a job and don't wait for it: follow it with `sf prodly get job`.
+
+| 1.x                                           | 2.1.0                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `prodly:manage -m -o <org> -b <label>`        | `sf prodly manage instance --target-org <org> --label <label>`             |
+| `prodly:manage -m -n <connection name or ID>` | `sf prodly manage instance --connection-id <connection ID>`                |
+| `prodly:manage -m -s`, `-c`/`--comment`       | `sf prodly link branch` once the instance is managed; the comment is gone  |
+| `prodly:manage -x -i <instance>`              | `sf prodly unmanage instance --instance-id <instance>`                     |
+| `prodly:manage -x -n <connection>`            | `sf prodly unmanage instance --instance-id` (find it with `list instance`) |
+| `prodly:manage -r`                            | Removed                                                                    |
 
 ## [2.0.0] - Unreleased
 

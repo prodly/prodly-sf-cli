@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyUnmanageInstanceResult",
+  "definitions": {
+    "ProdlyUnmanageInstanceResult": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "unmanaged": {
+          "type": "boolean",
+          "description": "False when the ID typed at the prompt didn't match and nothing was unmanaged."
+        }
+      },
+      "required": ["instanceId", "unmanaged"],
+      "additionalProperties": false
+    }
+  }
+}

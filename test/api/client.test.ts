@@ -112,12 +112,25 @@ describe('api client', () => {
     });
   }
 
-  it('sets no time limit on a POST, which Prodly may already have accepted', async () => {
-    fetchStub.resolves(new Response('{}', { status: 202 }));
+  for (const method of ['POST', 'PUT', 'DELETE'] as const) {
+    it(`sets no time limit on a ${method}, which Prodly may already have applied`, async () => {
+      fetchStub.resolves(new Response('{}', { status: 202 }));
 
-    await api.request({ org, method: 'POST', path: '/checkout', body: {} });
+      await api.request({ org, method, path: '/instances/i-1/branch', body: method === 'DELETE' ? undefined : {} });
 
-    expect(lastRequest().init.signal).to.equal(undefined);
+      expect(lastRequest().init.method).to.equal(method);
+      expect(lastRequest().init.signal).to.equal(undefined);
+    });
+  }
+
+  it('returns nothing for a 204 without a body', async () => {
+    fetchStub.resolves(new Response(null, { status: 204 }));
+
+    const result = await api.request({ org, method: 'DELETE', path: '/instances/i-1' });
+
+    expect(result).to.equal(undefined);
+    expect(lastRequest().init.body).to.equal(undefined);
+    expect(lastRequest().headers).to.not.have.property('Content-Type');
   });
 
   it(`sends the request to the base URL in ${API_URL_ENV_VAR}`, async () => {
