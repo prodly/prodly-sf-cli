@@ -66,9 +66,9 @@ const describeHttpStatus = (response: Response): { message: string; actions?: st
   return { message: messages.getMessage('error.HttpStatus', [status]) };
 };
 
-const toApiError = async (response: Response): Promise<SfError> => {
+const toApiError = (response: Response, text: string): SfError => {
   const requestId = response.headers.get('x-request-id') ?? undefined;
-  const body = parseErrorBody(await response.text());
+  const body = parseErrorBody(text);
   const code = body?.code ?? `HTTP_${response.status}`;
   const { message, actions } = body ? { message: body.error, actions: undefined } : describeHttpStatus(response);
   const details = (body?.details ?? []).map(String);
@@ -79,6 +79,29 @@ const toApiError = async (response: Response): Promise<SfError> => {
   const error = new SfError(lines.join('\n'), code, actions);
   error.setData({ status: response.status, code, error: message, details, requestId });
   return error;
+};
+
+// Every answer with a body is a JSON object, so anything else, such as a proxy's sign-in page, isn't from Prodly.
+const parseAnswer = (response: Response, text: string): unknown => {
+  let answer: unknown;
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    // Reported below, like any other answer that isn't an object.
+  }
+  if (typeof answer === 'object' && answer !== null) return answer;
+  throw new SfError(
+    messages.getMessage('error.InvalidAnswer', [response.status]),
+    'INVALID_API_ANSWER',
+    messages.getMessages('error.InvalidAnswer.actions')
+  );
+};
+
+/** When every address of the host fails, the cause has no message of its own, only a code such as ECONNREFUSED. */
+const describeFetchError = (error: unknown): string => {
+  const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  if (!(cause instanceof Error)) return String(cause);
+  return cause.message.length ? cause.message : (cause as NodeJS.ErrnoException).code ?? String(error);
 };
 
 const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> => {
@@ -95,6 +118,7 @@ const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> =
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response: Response;
+  let text: string;
   try {
     response = await fetch(`${baseUrl}${BASE_PATH}${path}`, {
       method,
@@ -103,17 +127,17 @@ const request = async <T>({ org, method, path, body }: ApiRequest): Promise<T> =
       // Only reads: a checkout that times out here may already have started.
       signal: method === 'GET' ? AbortSignal.timeout(READ_TIMEOUT_MS) : undefined,
     });
+    text = await response.text();
   } catch (error) {
-    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
     throw new SfError(
-      messages.getMessage('error.Unreachable', [baseUrl, cause instanceof Error ? cause.message : String(cause)]),
+      messages.getMessage('error.Unreachable', [baseUrl, describeFetchError(error)]),
       'API_UNREACHABLE',
       messages.getMessages('error.Unreachable.actions')
     );
   }
 
-  if (!response.ok) throw await toApiError(response);
-  return (await response.json()) as T;
+  if (!response.ok) throw toApiError(response, text);
+  return parseAnswer(response, text) as T;
 };
 
 /** The one client for Prodly's public API. Commands call api.request so that tests can stub it. */

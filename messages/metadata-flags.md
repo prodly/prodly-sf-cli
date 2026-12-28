@@ -17,3 +17,7 @@
 # error.WildcardMember.actions
 
 - List the components of that type by name.
+
+# error.NoTestsSpecified
+
+--test-level RunSpecifiedTests needs the test classes to run: give them with --tests.

@@ -4,8 +4,8 @@ import { api } from '../../api/client.js';
 import { CheckoutRequest, Job, JobMetadata, JobStarted } from '../../api/types.js';
 import { clock } from '../../helpers/clock.js';
 import { failedTestLines, failedTestsMissing } from '../../helpers/failed-tests.js';
-import { constructQueryFilter, parseMetadataComponents, readManifest } from '../../helpers/index.js';
-import { RUN_SPECIFIED_TESTS, TEST_OPTIONS } from '../../constants/index.js';
+import { constructQueryFilter, parseMetadataComponents, readManifest, specifiedTests } from '../../helpers/index.js';
+import { TEST_OPTIONS } from '../../constants/index.js';
 import { controlOrgFlag } from '../../flags/control-org.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -223,7 +223,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
               componentsToDelete,
               destructiveChangesOrder: componentsToDelete && destructiveChangesOrder,
               testLevel: flags['test-level'],
-              apexTestClasses: flags['test-level'] === RUN_SPECIFIED_TESTS ? flags.tests : undefined,
+              apexTestClasses: specifiedTests(flags['test-level'], flags.tests),
               rollbackOnFailure: flags['metadata-rollback-on-failure'],
               validationId,
               fallbackToStandardDeployment: flags['fallback-to-standard-deployment'] || undefined,

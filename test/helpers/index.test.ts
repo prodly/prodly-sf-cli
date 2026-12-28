@@ -106,6 +106,22 @@ describe('readManifest', () => {
     expect(await readManifest(file)).to.equal(undefined);
   });
 
+  it('reads elements that have attributes', async () => {
+    const file = await manifest(
+      '<Package><types><members note="x">PricingService</members><name note="y">ApexClass</name></types></Package>'
+    );
+
+    expect(await readManifest(file)).to.deep.equal([{ type: 'ApexClass', ids: ['PricingService'] }]);
+  });
+
+  it('refuses members without a type name', async () => {
+    const file = await manifest('<Package><types><members>PricingService</members></types></Package>');
+
+    const error = await expectError(() => readManifest(file));
+
+    expect(error.message).to.equal(`${file} isn't a valid manifest: a types element has members but no name`);
+  });
+
   it('refuses a wildcard member and names the file and type', async () => {
     const file = await manifest('<Package><types><members>*</members><name>ApexClass</name></types></Package>');
 

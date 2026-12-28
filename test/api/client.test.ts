@@ -252,6 +252,26 @@ describe('api client', () => {
     expect(error.message).to.equal('The Prodly API answered 500.');
   });
 
+  it('gives the error code when every address of the API refuses the connection', async () => {
+    const cause = Object.assign(new AggregateError([new Error('one'), new Error('two')]), { code: 'ECONNREFUSED' });
+    fetchStub.rejects(new TypeError('fetch failed', { cause }));
+
+    const error = await expectError(() => api.request({ org, method: 'GET', path: '/instances' }));
+
+    expect(error.message).to.equal('Could not reach the Prodly API at https://app-web.prodly.co: ECONNREFUSED');
+  });
+
+  for (const body of ['<html>Sign in</html>', '', 'null', '{"items": [']) {
+    it(`reports an answer that is not JSON: "${body}"`, async () => {
+      fetchStub.resolves(new Response(body, { status: 200 }));
+
+      const error = await expectError(() => api.request({ org, method: 'GET', path: '/instances' }));
+
+      expect(error.name).to.equal('INVALID_API_ANSWER');
+      expect(error.message).to.equal("The Prodly API gave an answer that isn't valid JSON (HTTP 200).");
+    });
+  }
+
   it('names the base URL when the API cannot be reached', async () => {
     fetchStub.rejects(new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND app-web.prodly.co') }));
 

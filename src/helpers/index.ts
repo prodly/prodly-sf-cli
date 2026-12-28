@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { Messages } from '@salesforce/core';
 import { parseStringPromise } from 'xml2js';
-import { MetadataComponent, QueryFilter } from '../api/types.js';
+import { MetadataComponent, QueryFilter, TestLevel } from '../api/types.js';
+import { RUN_SPECIFIED_TESTS } from '../constants/index.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('prodlysfcli', 'metadata-flags');
@@ -35,7 +36,10 @@ type Manifest = { Package?: string | { types?: Array<{ name?: unknown[]; members
 const readManifest = async (filePath: string): Promise<MetadataComponent[] | undefined> => {
   let manifest: Manifest;
   try {
-    manifest = (await parseStringPromise(await readFile(filePath, 'utf8'), { trim: true })) as Manifest;
+    manifest = (await parseStringPromise(await readFile(filePath, 'utf8'), {
+      trim: true,
+      ignoreAttrs: true,
+    })) as Manifest;
   } catch (error) {
     throw messages.createError('error.InvalidManifest', [
       filePath,
@@ -50,7 +54,10 @@ const readManifest = async (filePath: string): Promise<MetadataComponent[] | und
   const types = typeof manifest.Package === 'object' ? manifest.Package.types ?? [] : [];
   for (const { name, members } of types) {
     const type = name?.[0];
-    if (typeof type !== 'string' || !type) continue;
+    if (typeof type !== 'string' || !type) {
+      if (!members) continue;
+      throw messages.createError('error.InvalidManifest', [filePath, 'a types element has members but no name']);
+    }
     for (const member of members ?? []) {
       if (typeof member !== 'string' || !member) continue;
       if (member === '*') throw messages.createError('error.WildcardMember', [filePath, type]);
@@ -60,4 +67,11 @@ const readManifest = async (filePath: string): Promise<MetadataComponent[] | und
   return namesByType.size ? [...namesByType].map(([type, ids]) => ({ type, ids: [...ids] })) : undefined;
 };
 
-export { constructQueryFilter, parseMetadataComponents, readManifest };
+/** The --tests classes, which only RunSpecifiedTests uses and which it can't do without. */
+const specifiedTests = (testLevel: TestLevel | undefined, tests: string[] | undefined): string[] | undefined => {
+  if (testLevel !== RUN_SPECIFIED_TESTS) return undefined;
+  if (!tests?.length) throw messages.createError('error.NoTestsSpecified');
+  return tests;
+};
+
+export { constructQueryFilter, parseMetadataComponents, readManifest, specifiedTests };
