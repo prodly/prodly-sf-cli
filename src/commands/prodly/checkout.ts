@@ -60,6 +60,9 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
     'deactivate-events': Flags.boolean({
       char: 'e',
       summary: messages.getMessage('flags.deactivate-events.summary'),
+      description: messages.getMessage('flags.deactivate-events.description'),
+      helpGroup: 'Data',
+      relationships: [{ type: 'some', flags: ['data-set-id', 'deployment-plan-id'] }],
     }),
     // The key prefix of Prodly's custom objects differs between orgs, so startsWith would reject valid IDs.
     // eslint-disable-next-line sf-plugin/id-flag-suggestions

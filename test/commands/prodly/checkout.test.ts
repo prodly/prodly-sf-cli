@@ -759,6 +759,18 @@ describe('prodly checkout', () => {
         'All of the following must be provided when using --filter: --data-set-id'
       ));
 
+    it('takes --deactivate-events only with a data set or a deployment plan', () =>
+      expectRefused(
+        ['--metadata', 'ApexClass:PricingService', '--deactivate-events'],
+        'One of the following must be provided when using --deactivate-events: --data-set-id, --deployment-plan-id'
+      ));
+
+    it('takes --deactivate-events with a deployment plan', async () => {
+      await runCheckout(['--deployment-plan-id', PLAN_ID, '--deactivate-events']);
+
+      expect(sentBody()).to.have.property('deactivateEvents', true);
+    });
+
     it('takes --test-level only with components to deploy or delete', () =>
       expectRefused(
         ['--data-set-id', DATA_SET_ID, '--test-level', 'RunLocalTests'],

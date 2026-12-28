@@ -63,7 +63,6 @@ USAGE
 FLAGS
   -b, --branch=<value>       Version control branch to deploy from; defaults to the managed instance's branch.
   -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
-  -e, --deactivate-events    Deactivate all events during the deployment.
   -i, --instance-id=<value>  (required) ID of the managed instance to deploy to.
   -n, --name=<value>         (required) Name of the deployment.
   -w, --wait                 Wait for the metadata deployment or validation to finish, and fail unless it succeeds.
@@ -94,6 +93,7 @@ METADATA FLAGS
                                             without running the Apex tests again.
 
 DATA FLAGS
+  -e, --deactivate-events           Deactivate all events while the data set or deployment plan is deployed.
   -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
                                     filter.
       --data-folder-id=<value>      ID of the branch folder to read data from. Run "prodly list branch-folder" to find
@@ -167,6 +167,10 @@ FLAG DESCRIPTIONS
 
     Uses the same form as --metadata; repeat the flag for each component. Components already missing from the org are
     skipped. The metadata destructive changes setting must be enabled in Prodly.
+
+  -e, --deactivate-events  Deactivate all events while the data set or deployment plan is deployed.
+
+    Needs --data-set-id or --deployment-plan-id: Prodly deactivates events only while it deploys data, not metadata.
 
   -l, --test-level=NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests  Deployment Apex testing level.
 

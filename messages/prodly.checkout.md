@@ -36,7 +36,11 @@ To deploy the validated metadata later without running the Apex tests again, sta
 
 # flags.deactivate-events.summary
 
-Deactivate all events during the deployment.
+Deactivate all events while the data set or deployment plan is deployed.
+
+# flags.deactivate-events.description
+
+Needs --data-set-id or --deployment-plan-id: Prodly deactivates events only while it deploys data, not metadata.
 
 # flags.data-set-id.summary
 
