@@ -59,6 +59,14 @@
   },
   {
     "alias": [],
+    "command": "prodly:create:scratch-org",
+    "flagAliases": [],
+    "flagChars": ["c", "n"],
+    "flags": ["admin-email", "change-type-id", "control-org", "flags-dir", "json", "name"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
     "command": "prodly:deploy",
     "flagAliases": [],
     "flagChars": ["c", "e", "l", "m", "n", "q", "t", "w", "x", "z"],
@@ -86,6 +94,22 @@
   },
   {
     "alias": [],
+    "command": "prodly:deploy:release",
+    "flagAliases": [],
+    "flagChars": ["c", "e", "i"],
+    "flags": ["control-org", "deactivate-events", "flags-dir", "instance-id", "json", "release-id", "validation"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
+    "command": "prodly:get:change-type",
+    "flagAliases": [],
+    "flagChars": ["c"],
+    "flags": ["change-type-id", "control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": [],
     "command": "prodly:get:job",
     "flagAliases": [],
     "flagChars": ["c", "i"],
@@ -109,8 +133,24 @@
     "plugin": "prodlysfcli"
   },
   {
+    "alias": ["prodly:list:change-types"],
+    "command": "prodly:list:change-type",
+    "flagAliases": [],
+    "flagChars": ["c"],
+    "flags": ["control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
     "alias": ["prodly:list:instances"],
     "command": "prodly:list:instance",
+    "flagAliases": [],
+    "flagChars": ["c"],
+    "flags": ["control-org", "flags-dir", "json"],
+    "plugin": "prodlysfcli"
+  },
+  {
+    "alias": ["prodly:list:releases"],
+    "command": "prodly:list:release",
     "flagAliases": [],
     "flagChars": ["c"],
     "flags": ["control-org", "flags-dir", "json"],

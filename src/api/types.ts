@@ -86,6 +86,13 @@ export type LinkBranchRequest = {
 };
 
 // The API passes on statuses the backend adds later; `string & {}` keeps the known values in autocomplete.
+export type DeployReleaseRequest = { targetInstanceId: string; validation?: boolean; deactivateEvents?: boolean };
+
+/** The ID of the release deployment, which is not a job ID. */
+export type ReleaseDeploymentStarted = { id: string };
+
+export type CreateScratchOrgRequest = { changeTypeId: string; name: string; adminEmail: string };
+
 export type JobStatus = 'QUEUED' | 'STARTED' | 'COMPLETED' | 'ABORTED' | 'STOPPED' | (string & {});
 
 export type JobStarted = {
@@ -156,6 +163,41 @@ export type BranchFolder = {
   // Data or Metadata today; the API passes on the backend's value.
   type: string;
   isDefault: boolean;
+};
+
+export type Release = {
+  id: string;
+  name: string | null;
+  description: string | null;
+  // Passed through as Prodly wrote it.
+  status: string | null;
+  createdAt: string | null;
+  createdBy: string | null;
+};
+
+export type NamedRecord = { id: string; name: string | null };
+
+export type ChangeType = {
+  id: string;
+  name: string | null;
+  environmentType: string | null;
+  durationDays: number | null;
+  features: string | null;
+  metadataRollbackOnFailure: boolean | null;
+  skipDataOnMetadataFailure: boolean | null;
+  /** The managed instance the new org gets its metadata and data from. */
+  source: {
+    orgId: string | null;
+    name: string | null;
+    url: string | null;
+    type: string | null;
+    isControl: boolean;
+  } | null;
+  dataSet: NamedRecord | null;
+  deploymentPlan: NamedRecord | null;
+  metadataFilter: NamedRecord | null;
+  apexClass: string | null;
+  packageIds: string[];
 };
 
 export type ItemList<T> = {

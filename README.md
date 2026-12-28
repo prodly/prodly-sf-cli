@@ -44,11 +44,16 @@ sf plugins
 
 - [`sf prodly checkin`](#sf-prodly-checkin)
 - [`sf prodly checkout`](#sf-prodly-checkout)
+- [`sf prodly create scratch-org`](#sf-prodly-create-scratch-org)
 - [`sf prodly deploy`](#sf-prodly-deploy)
+- [`sf prodly deploy release`](#sf-prodly-deploy-release)
+- [`sf prodly get change-type`](#sf-prodly-get-change-type)
 - [`sf prodly get job`](#sf-prodly-get-job)
 - [`sf prodly link branch`](#sf-prodly-link-branch)
 - [`sf prodly list branch-folder`](#sf-prodly-list-branch-folder)
+- [`sf prodly list change-type`](#sf-prodly-list-change-type)
 - [`sf prodly list instance`](#sf-prodly-list-instance)
+- [`sf prodly list release`](#sf-prodly-list-release)
 - [`sf prodly manage instance`](#sf-prodly-manage-instance)
 - [`sf prodly unlink branch`](#sf-prodly-unlink-branch)
 - [`sf prodly unmanage instance`](#sf-prodly-unmanage-instance)
@@ -338,6 +343,43 @@ FLAG DESCRIPTIONS
 
 _See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/checkout.ts)_
 
+## `sf prodly create scratch-org`
+
+Create a scratch org from a change type.
+
+```
+USAGE
+  $ sf prodly create scratch-org -c <value> --change-type-id <value> -n <value> --admin-email <value> [--json] [--flags-dir
+    <value>]
+
+FLAGS
+  -c, --control-org=<value>     (required) Username or alias of the Prodly control org.
+  -n, --name=<value>            (required) Name of the new scratch org.
+      --admin-email=<value>     (required) Email address of the new scratch org's admin user. Salesforce chooses the
+                                username.
+      --change-type-id=<value>  (required) ID of the change type to create the scratch org from. Run "prodly list
+                                change-type" to find it.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Create a scratch org from a change type.
+
+  Starts a job that creates a scratch org from the change type given by --change-type-id, and prints its job ID. Run
+  "prodly list change-type" to find the change type ID, and "prodly get job" to follow the job: once it has finished, it
+  prints the scratch org's username and URL.
+
+EXAMPLES
+  Create a scratch org from a change type, using the control org with the alias my-control-org:
+
+    $ sf prodly create scratch-org --control-org my-control-org --change-type-id a1h5g000000ChTyAAK --name "Pricing \
+      feature" --admin-email pricing-admin@example.com
+```
+
+_See code: [src/commands/prodly/create/scratch-org.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/create/scratch-org.ts)_
+
 ## `sf prodly deploy`
 
 Deploy data, metadata or both from one managed instance to another.
@@ -468,6 +510,95 @@ FLAG DESCRIPTIONS
 
 _See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/deploy.ts)_
 
+## `sf prodly deploy release`
+
+Deploy a release to a managed instance.
+
+```
+USAGE
+  $ sf prodly deploy release -c <value> --release-id <value> -i <value> [--json] [--flags-dir <value>] [--validation |
+  -e]
+
+FLAGS
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+  -e, --deactivate-events    Deactivate all events while the release is deployed.
+  -i, --instance-id=<value>  (required) ID of the managed instance to deploy the release to. Run "prodly list instance"
+                             to find it.
+      --release-id=<value>   (required) ID of the release to deploy. Run "prodly list release" to find it.
+      --validation           Run the release deployment as a validation.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Deploy a release to a managed instance.
+
+  Starts the deployment of the release given by --release-id to the managed instance given by --instance-id, and prints
+  the ID of the release deployment. Run "prodly list release" to find the release ID and "prodly list instance" to find
+  the instance ID.
+
+  The command doesn't wait for the deployment, and "prodly get job" can't follow it: the ID it prints is not a job ID.
+
+EXAMPLES
+  Deploy a release to an instance, using the control org with the alias my-control-org:
+
+    $ sf prodly deploy release --control-org my-control-org --release-id a5H5g000000RelEAAS --instance-id \
+      f50616b6-57b1-4941-802f-ee0e2506f217
+
+  Validate the release deployment:
+
+    $ sf prodly deploy release --control-org my-control-org --release-id a5H5g000000RelEAAS --instance-id \
+      f50616b6-57b1-4941-802f-ee0e2506f217 --validation
+
+  Deploy the release with all events deactivated:
+
+    $ sf prodly deploy release --control-org my-control-org --release-id a5H5g000000RelEAAS --instance-id \
+      f50616b6-57b1-4941-802f-ee0e2506f217 --deactivate-events
+
+FLAG DESCRIPTIONS
+  -e, --deactivate-events  Deactivate all events while the release is deployed.
+
+    Can't be used with --validation.
+
+  --validation  Run the release deployment as a validation.
+
+    Can't be used with --deactivate-events.
+```
+
+_See code: [src/commands/prodly/deploy/release.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/deploy/release.ts)_
+
+## `sf prodly get change-type`
+
+Get a change type of a Prodly account.
+
+```
+USAGE
+  $ sf prodly get change-type -c <value> --change-type-id <value> [--json] [--flags-dir <value>]
+
+FLAGS
+  -c, --control-org=<value>     (required) Username or alias of the Prodly control org.
+      --change-type-id=<value>  (required) ID of the change type. Run "prodly list change-type" to find it.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  Get a change type of a Prodly account.
+
+  Prints the change type given by --change-type-id: its environment type, the managed instance it takes metadata and
+  data from, the packages, metadata filter, data set and deployment plan it uses, and how many days its scratch orgs
+  last. With --json the command returns every field of the change type.
+
+EXAMPLES
+  Get a change type, using the control org with the alias my-control-org:
+
+    $ sf prodly get change-type --control-org my-control-org --change-type-id a1h5g000000ChTyAAK
+```
+
+_See code: [src/commands/prodly/get/change-type.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/get/change-type.ts)_
+
 ## `sf prodly get job`
 
 Get the status of a Prodly job.
@@ -487,12 +618,13 @@ GLOBAL FLAGS
 DESCRIPTION
   Get the status of a Prodly job.
 
-  Prints the job's status, its error when it has one, the IDs of its Deployment and Deployment Result records once
-  Prodly has created them, the status and result of the whole deployment, and the Apex tests that failed in its metadata
-  deployment or validation. The status is usually QUEUED, STARTED, COMPLETED, ABORTED or STOPPED, and the last three are
-  end states; Prodly can add other statuses later. A COMPLETED job isn't necessarily successful, and its data may still
-  be deploying: the deployment result tells whether the whole deployment, metadata and data, has finished and how it
-  ended. With --json the command returns the whole job.
+  Prints the job's status, its error when it has one, the username and URL of the scratch org a "prodly create
+  scratch-org" job created, the IDs of its Deployment and Deployment Result records once Prodly has created them, the
+  status and result of the whole deployment, and the Apex tests that failed in its metadata deployment or validation.
+  The status is usually QUEUED, STARTED, COMPLETED, ABORTED or STOPPED, and the last three are end states; Prodly can
+  add other statuses later. A COMPLETED job isn't necessarily successful, and its data may still be deploying: the
+  deployment result tells whether the whole deployment, metadata and data, has finished and how it ended. With --json
+  the command returns the whole job.
 
   Job IDs come from the commands that start a job, such as "prodly checkout".
 
@@ -589,6 +721,44 @@ EXAMPLES
 
 _See code: [src/commands/prodly/list/branch-folder.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/branch-folder.ts)_
 
+## `sf prodly list change-type`
+
+List the change types of a Prodly account.
+
+```
+USAGE
+  $ sf prodly list change-type -c <value> [--json] [--flags-dir <value>]
+
+FLAGS
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  List the change types of a Prodly account.
+
+  Prints the change types of the control org's Prodly account as a table. Use it to find the change type ID that "prodly
+  get change-type" and "prodly create scratch-org" take with --change-type-id. Run "prodly get change-type" to see
+  everything a change type sets up. With --json the command returns the list as { items: [...] }, with every field of
+  each change type.
+
+ALIASES
+  $ sf prodly list change-types
+
+EXAMPLES
+  List the change types of the Prodly account, using the control org with the alias my-control-org:
+
+    $ sf prodly list change-type --control-org my-control-org
+
+  List the change types as JSON:
+
+    $ sf prodly list change-type --control-org my-control-org --json
+```
+
+_See code: [src/commands/prodly/list/change-type.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/list/change-type.ts)_
+
 ## `sf prodly list instance`
 
 List the managed instances of a Prodly account.
@@ -624,6 +794,43 @@ EXAMPLES
 ```
 
 _See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/instance.ts)_
+
+## `sf prodly list release`
+
+List the releases of a Prodly account.
+
+```
+USAGE
+  $ sf prodly list release -c <value> [--json] [--flags-dir <value>]
+
+FLAGS
+  -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
+
+GLOBAL FLAGS
+  --flags-dir=<value>  Import flag values from a directory.
+  --json               Format output as json.
+
+DESCRIPTION
+  List the releases of a Prodly account.
+
+  Prints the releases of the control org's Prodly account as a table. Use it to find the release ID that "prodly deploy
+  release" takes with --release-id. With --json the command returns the list as { items: [...] }, with each release's
+  description.
+
+ALIASES
+  $ sf prodly list releases
+
+EXAMPLES
+  List the releases of the Prodly account, using the control org with the alias my-control-org:
+
+    $ sf prodly list release --control-org my-control-org
+
+  List the releases as JSON:
+
+    $ sf prodly list release --control-org my-control-org --json
+```
+
+_See code: [src/commands/prodly/list/release.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/list/release.ts)_
 
 ## `sf prodly manage instance`
 

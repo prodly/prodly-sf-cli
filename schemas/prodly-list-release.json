@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyListReleaseResult",
+  "definitions": {
+    "ProdlyListReleaseResult": {
+      "$ref": "#/definitions/ItemList%3CRelease%3E"
+    },
+    "ItemList<Release>": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Release"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "Release": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "createdAt": {
+          "type": ["string", "null"]
+        },
+        "createdBy": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "name", "description", "status", "createdAt", "createdBy"],
+      "additionalProperties": false
+    }
+  }
+}
