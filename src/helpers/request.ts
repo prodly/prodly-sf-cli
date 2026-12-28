@@ -1,6 +1,5 @@
 import { MetadataComponent, QueryFilter, TestLevel } from '../api/types.js';
-import { RUN_SPECIFIED_TESTS } from '../constants/index.js';
-import { constructQueryFilter, parseMetadataComponents, readManifest } from './index.js';
+import { constructQueryFilter, parseMetadataComponents, readManifest, specifiedTests } from './index.js';
 
 // The request fields that checkout, deploy and checkin build the same way from the same flags.
 
@@ -26,7 +25,7 @@ export const testFields = (
   flags: TestFlags
 ): { testLevel?: TestLevel; apexTestClasses?: string[]; rollbackOnFailure: boolean } => ({
   testLevel: flags['test-level'],
-  apexTestClasses: flags['test-level'] === RUN_SPECIFIED_TESTS ? flags.tests : undefined,
+  apexTestClasses: specifiedTests(flags['test-level'], flags.tests),
   rollbackOnFailure: flags['metadata-rollback-on-failure'],
 });
 

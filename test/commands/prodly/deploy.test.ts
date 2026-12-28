@@ -404,6 +404,12 @@ describe('prodly deploy', () => {
       expect(sentBody()).to.have.nested.property('metadata.testLevel', 'RunLocalTests');
     });
 
+    it('needs --tests with --test-level RunSpecifiedTests', () =>
+      expectRefused(
+        ['--metadata', 'ApexClass:Foo', '--test-level', 'RunSpecifiedTests'],
+        '--test-level RunSpecifiedTests needs the test classes to run: give them with --tests.'
+      ));
+
     it('takes --tests only with --test-level', () =>
       expectRefused(
         ['--metadata', 'ApexClass:Foo', '--tests', 'FooTest'],

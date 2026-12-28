@@ -18,6 +18,14 @@ The request was blocked before it reached Prodly (HTTP %s). This usually means t
 
 - If it keeps happening, contact Prodly support.
 
+# error.InvalidAnswer
+
+The Prodly API gave an answer that isn't valid JSON (HTTP %s).
+
+# error.InvalidAnswer.actions
+
+- Check whether a proxy or a sign-in page on your network answers instead of Prodly.
+
 # error.Unavailable
 
 Prodly is unavailable right now (HTTP %s).
