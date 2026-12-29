@@ -75,7 +75,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
     }),
     // eslint-disable-next-line sf-plugin/id-flag-suggestions
     'deployment-plan-id': Flags.salesforceId({
-      char: undefined,
+      char: 'p',
       length: 'both',
       summary: messages.getMessage('flags.deployment-plan-id.summary'),
       description: messages.getMessage('flags.deployment-plan-id.description'),

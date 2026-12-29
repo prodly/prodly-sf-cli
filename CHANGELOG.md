@@ -44,7 +44,7 @@
 | checkout `-o`/`--target-org <destination>`                                                  | `-i`/`--instance-id <id>` (find it with `sf prodly list instance`)   |
 | checkout `-i`/`--instance`                                                                  | `-i`/`--instance-id`                                                 |
 | checkout `-t`/`--dataset`                                                                   | `--data-set-id`                                                      |
-| checkout `-p`/`--plan`                                                                      | `--deployment-plan-id`                                               |
+| checkout `-p`/`--plan`                                                                      | `-p`/`--deployment-plan-id`                                          |
 | checkout `-f`/`--data-folder`                                                               | `--data-folder-id` (find it with `sf prodly list branch-folder`)     |
 | checkout `--metadata-folder`                                                                | `--metadata-folder-id` (find it with `sf prodly list branch-folder`) |
 | checkout `-e`/`--deactivate`                                                                | `-e`/`--deactivate-events` (only with a data set or plan)            |

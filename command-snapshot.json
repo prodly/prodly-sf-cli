@@ -3,7 +3,7 @@
     "alias": [],
     "command": "prodly:checkout",
     "flagAliases": [],
-    "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "q", "t", "w", "x", "z"],
+    "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "p", "q", "t", "w", "x", "z"],
     "flags": [
       "branch",
       "control-org",

@@ -58,7 +58,7 @@ USAGE
     [--destructive-changes-order Pre|Post [-d <value>... | --pre-destructive-changes <value> |
     --post-destructive-changes <value>]] [-t <value>... -l NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests]
     [--metadata-rollback-on-failure] [--metadata-folder-id <value>] [--fallback-to-standard-deployment [--validation-id
-    <value> | [--validation | --deployment-plan-id <value>]]] [-w]
+    <value> | [--validation | -p <value>]]] [-w]
 
 FLAGS
   -b, --branch=<value>       Version control branch to deploy from; defaults to the managed instance's branch.
@@ -94,12 +94,12 @@ METADATA FLAGS
 
 DATA FLAGS
   -e, --deactivate-events           Deactivate all events while the data set or deployment plan is deployed.
+  -p, --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
   -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
                                     filter.
       --data-folder-id=<value>      ID of the branch folder to read data from. Run "prodly list branch-folder" to find
                                     it.
       --data-set-id=<value>         Record ID of the data set to deploy.
-      --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
@@ -182,6 +182,10 @@ FLAG DESCRIPTIONS
     Give the metadata type and the component's full name, such as ApexClass:MyClass or CustomObject:Invoice__c. Repeat
     the flag for each component.
 
+  -p, --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
+
+    Prodly can't validate a deployment plan, so this flag can't be used with --validation.
+
   -w, --wait  Wait for the metadata deployment or validation to finish, and fail unless it succeeds.
 
     Checks the job every 30 seconds and prints each change of status. The command exits with code 0 when the metadata
@@ -198,10 +202,6 @@ FLAG DESCRIPTIONS
     Use it instead of --metadata, for example with the package.xml that sfdx-git-delta writes. Every component must be
     listed by name; a wildcard (*) member isn't accepted. When the manifest files list no components and no data set or
     deployment plan is given, the command starts no checkout, prints "Nothing to deploy" and exits with code 0.
-
-  --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
-
-    Prodly can't validate a deployment plan, so this flag can't be used with --validation.
 
   --fallback-to-standard-deployment  Deploy the components with their tests when Salesforce refuses the --validation-id.
 
