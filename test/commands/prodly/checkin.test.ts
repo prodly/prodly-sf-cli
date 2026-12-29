@@ -125,7 +125,7 @@ describe('prodly checkin', () => {
 
     expect(result).to.deep.equal({ ...JOB_STARTED, ...NO_RESULT_LINK });
     expect(logs().at(-1)).to.equal(
-      'Prodly hasn\'t created the deployment result yet. Run "prodly get job --job-id job-1" to find it later.'
+      'Prodly hasn\'t created the deployment result yet. Run "prodly get job --control-org <control-org> --job-id job-1" to find it later.'
     );
   });
 
@@ -136,7 +136,7 @@ describe('prodly checkin', () => {
 
     expect(result).to.deep.equal({ ...JOB_STARTED, ...NO_RESULT_LINK });
     expect(logs()[1]).to.equal(
-      'Couldn\'t look up the deployment result, but the check-in goes on. Run "prodly get job --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
+      'Couldn\'t look up the deployment result, but the check-in goes on. Run "prodly get job --control-org <control-org> --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
     );
   });
 

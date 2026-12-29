@@ -40,4 +40,4 @@ Managing the org started. Job ID: %s
 
 # info.FollowJob
 
-Run "prodly get job --job-id %s" to follow it, then "prodly list instance" to find the new instance's ID.
+Run "prodly get job --control-org <control-org> --job-id %s" to follow it, then "prodly list instance" to find the new instance's ID.

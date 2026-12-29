@@ -71,7 +71,7 @@ const toApiError = (response: Response, text: string): SfError => {
   const body = parseErrorBody(text);
   const code = body?.code ?? `HTTP_${response.status}`;
   const { message, actions } = body ? { message: body.error, actions: undefined } : describeHttpStatus(response);
-  const details = (body?.details ?? []).map(String);
+  const details = Array.isArray(body?.details) ? body.details.map(String) : [];
 
   const lines = [message, ...details.map((detail) => `- ${detail}`)];
   if (requestId) lines.push(messages.getMessage('info.RequestId', [requestId]));

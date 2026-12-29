@@ -435,7 +435,7 @@ describe('prodly checkout', () => {
       expect(result).to.deep.equal({ ...JOB_STARTED, ...NO_RESULT_LINK });
       expect(logs()).to.deep.equal([
         'Checkout started. Job ID: job-1',
-        'Prodly hasn\'t created the deployment result yet. Run "prodly get job --job-id job-1" to find it later.',
+        'Prodly hasn\'t created the deployment result yet. Run "prodly get job --control-org <control-org> --job-id job-1" to find it later.',
       ]);
     });
 
@@ -456,7 +456,7 @@ describe('prodly checkout', () => {
       expect(getJobStub.callCount).to.equal(1);
       expect(result).to.deep.equal({ ...JOB_STARTED, ...NO_RESULT_LINK });
       expect(logs()[1]).to.equal(
-        'Couldn\'t look up the deployment result, but the checkout goes on. Run "prodly get job --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
+        'Couldn\'t look up the deployment result, but the checkout goes on. Run "prodly get job --control-org <control-org> --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
       );
     });
   });
@@ -623,7 +623,9 @@ describe('prodly checkout', () => {
       expect(error.message).to.equal(
         'The job ended with the status ABORTED, but Prodly has no metadata result for it, so the outcome is unknown.\nThe instance is not connected.'
       );
-      expect((error as SfError).actions).to.deep.equal(['Run "prodly get job --job-id job-1" for the job\'s details.']);
+      expect((error as SfError).actions).to.deep.equal([
+        'Run "prodly get job --control-org <control-org> --job-id job-1" for the job\'s details.',
+      ]);
     });
 
     it('fails with an unknown outcome and the link when a completed job has no metadata result', async () => {
@@ -682,7 +684,7 @@ describe('prodly checkout', () => {
         'Stopped waiting after 20 failed attempts in a row to read the job: Your session expired.'
       );
       expect((error as SfError).actions).to.deep.equal([
-        'The checkout may still be running. Run "prodly get job --job-id job-1" to check it.',
+        'The checkout may still be running. Run "prodly get job --control-org <control-org> --job-id job-1" to check it.',
       ]);
     });
 

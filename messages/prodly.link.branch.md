@@ -36,4 +36,4 @@ Linking the branch started. Job ID: %s
 
 # info.FollowJob
 
-Run "prodly get job --job-id %s" to follow it.
+Run "prodly get job --control-org <control-org> --job-id %s" to follow it.

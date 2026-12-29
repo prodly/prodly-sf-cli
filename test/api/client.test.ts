@@ -190,6 +190,19 @@ describe('api client', () => {
     expect(error.message).to.equal('Job not found');
   });
 
+  it('keeps the API error when its details are not a list', async () => {
+    fetchStub.resolves(
+      new Response(JSON.stringify({ code: 'INVALID_REQUEST', error: 'Invalid request', details: 'name is required' }), {
+        status: 400,
+      })
+    );
+
+    const error = await expectError(() => api.request({ org, method: 'GET', path: '/instances' }));
+
+    expect(error.name).to.equal('INVALID_REQUEST');
+    expect(error.message).to.equal('Invalid request');
+  });
+
   it('reports the HTTP status when the error body is not an API error', async () => {
     fetchStub.resolves(
       new Response('<html>Bad Request</html>', {

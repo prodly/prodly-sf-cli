@@ -8,7 +8,7 @@ See it in Prodly: %s
 
 # info.NoResultLinkYet
 
-Prodly hasn't created the deployment result yet. Run "prodly get job --job-id %s" to find it later.
+Prodly hasn't created the deployment result yet. Run "prodly get job --control-org <control-org> --job-id %s" to find it later.
 
 # info.Waiting
 
@@ -56,7 +56,7 @@ The job ended with the status %s, but Prodly has no metadata result for it, so t
 
 # error.Metadata.actions.job
 
-- Run "prodly get job --job-id %s" for the job's details.
+- Run "prodly get job --control-org <control-org> --job-id %s" for the job's details.
 
 # error.WaitFailed
 

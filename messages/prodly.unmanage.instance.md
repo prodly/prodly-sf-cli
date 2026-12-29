@@ -44,4 +44,4 @@ Unmanaging needs a confirmation, which the command can't ask for with --json or 
 
 # error.ConfirmationNeeded.actions
 
-- Run the command again with --no-prompt: "prodly unmanage instance --instance-id %s --no-prompt".
+- Run the command again with --no-prompt: "prodly unmanage instance --control-org <control-org> --instance-id %s --no-prompt".

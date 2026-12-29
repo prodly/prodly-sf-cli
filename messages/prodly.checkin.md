@@ -34,7 +34,7 @@ Record ID of the deployment plan to check in.
 
 # flags.filter.summary
 
-Query filter that replaces the data set's own filter; an empty value removes the filter.
+Query filter that replaces the data set's own filter, sort order and record limit; an empty value removes all three.
 
 # flags.data-folder-id.summary
 
@@ -80,7 +80,7 @@ Check-in started. Job ID: %s
 
 # info.ResultLinkLookFailed
 
-Couldn't look up the deployment result, but the check-in goes on. Run "prodly get job --job-id %s" to find it later. The error: %s
+Couldn't look up the deployment result, but the check-in goes on. Run "prodly get job --control-org <control-org> --job-id %s" to find it later. The error: %s
 
 # info.NothingToCheckIn
 

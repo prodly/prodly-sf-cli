@@ -263,7 +263,7 @@ describe('prodly deploy', () => {
 
       expect(result).to.deep.equal({ ...JOB_STARTED, ...NO_RESULT_LINK });
       expect(logs()[1]).to.equal(
-        'Couldn\'t look up the deployment result, but the deployment goes on. Run "prodly get job --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
+        'Couldn\'t look up the deployment result, but the deployment goes on. Run "prodly get job --control-org <control-org> --job-id job-1" to find it later. The error: Prodly is unavailable right now (HTTP 503).'
       );
     });
   });
@@ -320,7 +320,7 @@ describe('prodly deploy', () => {
 
       expect(error.name).to.equal('WaitFailed');
       expect((error as SfError).actions).to.deep.equal([
-        'The deployment may still be running. Run "prodly get job --job-id job-1" to check it.',
+        'The deployment may still be running. Run "prodly get job --control-org <control-org> --job-id job-1" to check it.',
       ]);
     });
 
