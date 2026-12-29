@@ -95,8 +95,8 @@ METADATA FLAGS
 DATA FLAGS
   -e, --deactivate-events           Deactivate all events while the data set or deployment plan is deployed.
   -p, --deployment-plan-id=<value>  Record ID of the deployment plan to deploy.
-  -q, --filter=<value>              Query filter that replaces the data set's own filter; an empty value removes the
-                                    filter.
+  -q, --filter=<value>              Query filter that replaces the data set's own filter, sort order and record limit;
+                                    an empty value removes all three.
       --data-folder-id=<value>      ID of the branch folder to read data from. Run "prodly list branch-folder" to find
                                     it.
       --data-set-id=<value>         Record ID of the data set to deploy.
