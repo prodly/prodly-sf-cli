@@ -115,6 +115,8 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
         ? metadataQuickSelectComponentsFlag
         : undefined;
     const hasMetadataQuickSelectComponents = metadataQuickSelectComponents !== undefined;
+    // Parsed here, so a bad value or file fails before any request to Prodly is sent
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponents);
 
     const quickDeploymentComponentsToDelete = constructQuickDeploymentComponentsToDelete(
       metadataQuickSelectComponentsToDeleteFlag
@@ -211,7 +213,7 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       mangedInstanceId,
       metadataFolder: flags['metadata-folder'],
       metadataRollbackOnFailure: flags['metadata-rollback-on-failure'],
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponents,
       quickDeploymentComponentsToDelete,
       simulation: simulationFlag,
       testLevel: testOptionFlag as TTestOption,

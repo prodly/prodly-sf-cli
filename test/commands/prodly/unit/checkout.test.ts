@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Messages, SfError } from '@salesforce/core';
 import { MockTestOrgData, TestContext } from '@salesforce/core/testSetup';
 import { AnyJson } from '@salesforce/ts-types';
@@ -174,6 +177,10 @@ describe('prodly:checkout', () => {
     const hubOrg = new MockTestOrgData();
     hubOrg.makeDevHub();
     let checkoutBody: { dataFolder?: string; metadata: Record<string, unknown>; metadataFolder?: string } | undefined;
+    let requestUrls: string[];
+    // The sf flag parser identifies --target-org and --target-dev-hub with an Organization query
+    // before run() starts; any other request comes from the command
+    const commandRequests = (): string[] => requestUrls.filter((url) => !url.includes('FROM%20Organization'));
 
     const runCheckout = (flags: string[]): Promise<unknown> =>
       ProdlyCheckout.run([
@@ -190,9 +197,11 @@ describe('prodly:checkout', () => {
 
     beforeEach(async () => {
       checkoutBody = undefined;
+      requestUrls = [];
       await $$.stubAuths(testOrg, hubOrg);
       $$.fakeConnectionRequest = (request: AnyJson): Promise<AnyJson> => {
         const { body, url } = request as { body: string; url: string };
+        requestUrls.push(url);
         if (url.endsWith('/services/apexrest/PDRI/v1/instances/f50616b6-57b1-4941-802f-ee0e2506f217/checkout')) {
           checkoutBody = JSON.parse(body) as typeof checkoutBody;
           return Promise.resolve(JSON.stringify({ jobs: [{ id: 'job-1' }] }));
@@ -350,6 +359,125 @@ describe('prodly:checkout', () => {
         'Invalid JSON format for metadata-quick-select-components-to-delete flag'
       );
       expect(checkoutBody).to.equal(undefined);
+    });
+
+    describe('with component lists in files', () => {
+      const components = '[{"type":"ApexClass","ids":["Foo","FooTest"]}]';
+      const componentsToDelete = '[{"type":"ApexClass","ids":["OldClass"]}]';
+      let dir: string;
+      const writeList = (name: string, content: string): string => {
+        const path = join(dir, name);
+        writeFileSync(path, content);
+        return path;
+      };
+      const caughtError = async (run: Promise<unknown>): Promise<Error> => {
+        try {
+          await run;
+        } catch (error) {
+          return error as Error;
+        }
+        throw new Error('Expected the checkout to fail');
+      };
+
+      beforeEach(() => {
+        dir = mkdtempSync(join(tmpdir(), 'prodly-checkout-'));
+      });
+
+      afterEach(() => {
+        rmSync(dir, { recursive: true, force: true });
+      });
+
+      it('sends the same request body as with the inline lists', async () => {
+        const inlineFlags = [
+          '--metadata-quick-select-components-to-delete',
+          componentsToDelete,
+          '--destructive-changes-order',
+          'post',
+          '--test-option',
+          'RunLocalTests',
+        ];
+        await runCheckout(['--metadata-quick-select-components', components, ...inlineFlags]);
+        const inlineBody = checkoutBody;
+
+        const result = await runCheckout([
+          '--metadata-quick-select-components',
+          writeList('components.json', components),
+          '--metadata-quick-select-components-to-delete',
+          writeList('components-to-delete.json', componentsToDelete),
+          '--destructive-changes-order',
+          'post',
+          '--test-option',
+          'RunLocalTests',
+        ]);
+
+        expect(result).to.deep.equal({ jobId: 'job-1', message: 'Checkout launched' });
+        expect(checkoutBody).to.deep.equal(inlineBody);
+        expect(checkoutBody?.metadata).to.deep.include({
+          quickDeploymentComponents: [{ type: 'ApexClass', ids: ['Foo', 'FooTest'] }],
+          quickDeploymentComponentsToDelete: [{ type: 'ApexClass', ids: ['OldClass'] }],
+        });
+      });
+
+      it('treats a file of components to delete holding [] like the inline []', async () => {
+        const error = await caughtError(
+          runCheckout(['--metadata-quick-select-components-to-delete', writeList('empty.json', '[]')])
+        );
+
+        expect(error.message).to.equal(prodlyMessages.getMessage('errorNoDatasetAndPlanFlags', []));
+        expect(checkoutBody).to.equal(undefined);
+      });
+
+      it('fails before any request when the file is missing', async () => {
+        const path = join(dir, 'missing.json');
+        const error = await caughtError(
+          ProdlyCheckout.run([
+            '--target-org',
+            testOrg.username,
+            '--target-dev-hub',
+            hubOrg.username,
+            '--name',
+            'CI deployment',
+            '--metadata-quick-select-components',
+            path,
+          ])
+        );
+
+        expect(error.message).to.equal(
+          `Invalid value for metadata-quick-select-components flag: "${path}": it is not a JSON array and no file exists at that path`
+        );
+        expect(commandRequests()).to.deep.equal([]);
+      });
+
+      it('fails before any request when the file of components to delete is malformed', async () => {
+        const path = writeList('components-to-delete.json', '[{"type":"ApexClass","ids":["OldClass"]');
+        const error = await caughtError(
+          ProdlyCheckout.run([
+            '--target-org',
+            testOrg.username,
+            '--target-dev-hub',
+            hubOrg.username,
+            '--name',
+            'CI deployment',
+            '--metadata-quick-select-components-to-delete',
+            path,
+          ])
+        );
+
+        expect(error.message).to.include(
+          `Invalid JSON format for metadata-quick-select-components-to-delete flag in file "${path}"`
+        );
+        expect(commandRequests()).to.deep.equal([]);
+      });
+
+      it('fails before any request when the file is empty', async () => {
+        const path = writeList('components.json', '');
+        const error = await caughtError(runCheckout(['--metadata-quick-select-components', path]));
+
+        expect(error.message).to.equal(
+          `Invalid value for metadata-quick-select-components flag: the file "${path}" is empty`
+        );
+        expect(commandRequests()).to.deep.equal([]);
+      });
     });
   });
 });

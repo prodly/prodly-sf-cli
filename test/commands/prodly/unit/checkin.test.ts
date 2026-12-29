@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Messages, SfError } from '@salesforce/core';
 import { MockTestOrgData, TestContext } from '@salesforce/core/testSetup';
 import { AnyJson } from '@salesforce/ts-types';
@@ -119,7 +122,7 @@ describe('prodly:checkin', () => {
     hubOrg.makeDevHub();
     let checkinBody: { dataFolder?: string; metadataFolder?: string } | undefined;
 
-    const runCheckin = (flags: string[]): Promise<unknown> =>
+    const runCheckin = (flags: string[], components = '[{"type":"ApexClass","ids":["Foo"]}]'): Promise<unknown> =>
       ProdlyCheckin.run([
         '--target-org',
         testOrg.username,
@@ -130,7 +133,7 @@ describe('prodly:checkin', () => {
         '--comment',
         'CI checkin',
         '--metadata-quick-select-components',
-        '[{"type":"ApexClass","ids":["Foo"]}]',
+        components,
         ...flags,
       ]);
 
@@ -165,6 +168,23 @@ describe('prodly:checkin', () => {
 
       expect(checkinBody).to.not.have.property('metadataFolder');
       expect(checkinBody).to.not.have.property('dataFolder');
+    });
+
+    it('sends the same request body when the components are read from a file', async () => {
+      await runCheckin([]);
+      const inlineBody = checkinBody;
+      const dir = mkdtempSync(join(tmpdir(), 'prodly-checkin-'));
+      try {
+        const path = join(dir, 'components.json');
+        writeFileSync(path, '[{"type":"ApexClass","ids":["Foo"]}]');
+
+        await runCheckin([], path);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+
+      expect(checkinBody).to.deep.equal(inlineBody);
+      expect(checkinBody).to.have.nested.property('metadata.quickDeploymentComponents[0].type', 'ApexClass');
     });
   });
 });
