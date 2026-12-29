@@ -22,6 +22,7 @@ export default class ProdlyLinkBranch extends SfCommand<ProdlyLinkBranchResult> 
       required: true,
     }),
     'source-branch': Flags.string({
+      char: 's',
       summary: messages.getMessage('flags.source-branch.summary'),
       required: true,
     }),

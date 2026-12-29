@@ -516,15 +516,14 @@ Deploy a release to a managed instance.
 
 ```
 USAGE
-  $ sf prodly deploy release -c <value> --release-id <value> -i <value> [--json] [--flags-dir <value>] [--validation |
-  -e]
+  $ sf prodly deploy release -c <value> -r <value> -i <value> [--json] [--flags-dir <value>] [--validation | -e]
 
 FLAGS
   -c, --control-org=<value>  (required) Username or alias of the Prodly control org.
   -e, --deactivate-events    Deactivate all events while the release is deployed.
   -i, --instance-id=<value>  (required) ID of the managed instance to deploy the release to. Run "prodly list instance"
                              to find it.
-      --release-id=<value>   (required) ID of the release to deploy. Run "prodly list release" to find it.
+  -r, --release-id=<value>   (required) ID of the release to deploy. Run "prodly list release" to find it.
       --validation           Run the release deployment as a validation.
 
 GLOBAL FLAGS
@@ -646,15 +645,14 @@ Link a managed instance to a version control branch.
 
 ```
 USAGE
-  $ sf prodly link branch -c <value> -i <value> --source-branch <value> [--json] [--flags-dir <value>] [--new-branch
-    <value>]
+  $ sf prodly link branch -c <value> -i <value> -s <value> [--json] [--flags-dir <value>] [--new-branch <value>]
 
 FLAGS
   -c, --control-org=<value>    (required) Username or alias of the Prodly control org.
   -i, --instance-id=<value>    (required) ID of the managed instance to link. Run "prodly list instance" to find it.
-      --new-branch=<value>     Name of a new branch to create from --source-branch and link the instance to.
-      --source-branch=<value>  (required) Branch to link the instance to, or with --new-branch, the branch to create the
+  -s, --source-branch=<value>  (required) Branch to link the instance to, or with --new-branch, the branch to create the
                                new branch from.
+      --new-branch=<value>     Name of a new branch to create from --source-branch and link the instance to.
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.

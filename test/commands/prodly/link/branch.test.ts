@@ -24,15 +24,7 @@ describe('prodly link branch', () => {
     return requestStub.firstCall.args[0] as ApiRequest;
   };
   const runLink = (args: string[] = []): Promise<unknown> =>
-    ProdlyLinkBranch.run([
-      '--control-org',
-      controlOrg.username,
-      '--instance-id',
-      INSTANCE_ID,
-      '--source-branch',
-      'main',
-      ...args,
-    ]);
+    ProdlyLinkBranch.run(['--control-org', controlOrg.username, '--instance-id', INSTANCE_ID, '-s', 'main', ...args]);
 
   beforeEach(async () => {
     await $$.stubAuths(controlOrg);

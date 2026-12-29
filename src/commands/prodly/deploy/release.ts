@@ -17,6 +17,7 @@ export default class ProdlyDeployRelease extends SfCommand<ProdlyDeployReleaseRe
   public static readonly flags = {
     'control-org': controlOrgFlag,
     'release-id': Flags.string({
+      char: 'r',
       summary: messages.getMessage('flags.release-id.summary'),
       required: true,
     }),

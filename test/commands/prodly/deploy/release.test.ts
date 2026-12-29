@@ -28,7 +28,7 @@ describe('prodly deploy release', () => {
     ProdlyDeployRelease.run([
       '--control-org',
       controlOrg.username,
-      '--release-id',
+      '-r',
       RELEASE_ID,
       '--instance-id',
       INSTANCE_ID,

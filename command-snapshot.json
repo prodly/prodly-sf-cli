@@ -96,7 +96,7 @@
     "alias": [],
     "command": "prodly:deploy:release",
     "flagAliases": [],
-    "flagChars": ["c", "e", "i"],
+    "flagChars": ["c", "e", "i", "r"],
     "flags": ["control-org", "deactivate-events", "flags-dir", "instance-id", "json", "release-id", "validation"],
     "plugin": "prodlysfcli"
   },
@@ -120,7 +120,7 @@
     "alias": [],
     "command": "prodly:link:branch",
     "flagAliases": [],
-    "flagChars": ["c", "i"],
+    "flagChars": ["c", "i", "s"],
     "flags": ["control-org", "flags-dir", "instance-id", "json", "new-branch", "source-branch"],
     "plugin": "prodlysfcli"
   },
