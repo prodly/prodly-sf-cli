@@ -211,7 +211,7 @@ describe('api client', () => {
       new Response('<html><center>403 Forbidden</center></html>', {
         status: 403,
         statusText: 'Forbidden',
-        headers: { server: 'awselb/2.0', 'content-type': 'text/html' },
+        headers: { 'content-type': 'text/html' },
       })
     );
 

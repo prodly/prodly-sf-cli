@@ -24,8 +24,7 @@ export type ApiRequest = {
   body?: unknown;
 };
 
-// Always production for customers. PRODLY_API_URL points the CLI at another web app server for Prodly's own
-// testing, and is deliberately left out of the README.
+// PRODLY_API_URL points the CLI at another server.
 const resolveBaseUrl = (): string => {
   const apiUrl = process.env[API_URL_ENV_VAR];
   return apiUrl ? apiUrl.replace(/\/+$/, '') : PRODUCTION_API_URL;
@@ -46,7 +45,7 @@ const parseErrorBody = (text: string): ApiErrorBody | undefined => {
   }
 };
 
-// Answers without Prodly's JSON error body come from the load balancer or firewall in front of the API, not from Prodly.
+// Answers without Prodly's JSON error body don't come from the API itself.
 const UNAVAILABLE_STATUSES = new Set([502, 503, 504]);
 
 const describeHttpStatus = (response: Response): { message: string; actions?: string[] } => {
