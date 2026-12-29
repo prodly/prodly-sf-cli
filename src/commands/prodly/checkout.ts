@@ -5,6 +5,7 @@ import {
   constructQueryFilter,
   constructQuickDeploymentComponents,
   constructQuickDeploymentComponentsToDelete,
+  constructValidationId,
 } from '../../helpers/index.js';
 import { updateConnection } from '../../services/connections.js';
 import { getManagedInstance } from '../../services/manage-instances.js';
@@ -70,6 +71,16 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
     notes: Flags.string({ char: 'z', summary: prodlyMessages.getMessage('notesFlagDescription') }),
     plan: Flags.string({ char: 'p', summary: prodlyMessages.getMessage('deploymentPlanFlagDescription') }),
     simulation: Flags.boolean({ char: 'l', summary: prodlyMessages.getMessage('simulationFlagDescription') }),
+    'validation-id': Flags.string({
+      summary: prodlyMessages.getMessage('validationIdFlagDescription'),
+      description: prodlyMessages.getMessage('validationIdFlagLongDescription'),
+      exclusive: ['simulation'],
+    }),
+    'fallback-to-standard-deployment': Flags.boolean({
+      summary: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagDescription'),
+      description: prodlyMessages.getMessage('fallbackToStandardDeploymentFlagLongDescription'),
+      dependsOn: ['validation-id'],
+    }),
   };
 
   public async run(): Promise<JSONObject> {
@@ -109,6 +120,8 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
     this.log('Test option flag: ' + testOptionFlag);
     this.log('Apex test classes flag: ' + apexTestClassesFlag);
     this.log('Metadata rollback on failure flag: ' + flags['metadata-rollback-on-failure']);
+    this.log('Validation ID flag: ' + flags['validation-id']);
+    this.log('Fallback to standard deployment flag: ' + flags['fallback-to-standard-deployment']);
 
     const metadataQuickSelectComponents =
       metadataQuickSelectComponentsFlag !== undefined && metadataQuickSelectComponentsFlag.trim().length > 0
@@ -125,6 +138,13 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
     if (!hasMetadataQuickSelectComponents && !hasMetadataQuickSelectComponentsToDelete && !datasetFlag && !planFlag) {
       throw new SfError(prodlyMessages.getMessage('errorNoDatasetAndPlanFlags', []));
     }
+
+    const quickDeploymentComponents = constructQuickDeploymentComponents(metadataQuickSelectComponents);
+    const validationId = constructValidationId(
+      flags['validation-id'],
+      quickDeploymentComponents,
+      quickDeploymentComponentsToDelete
+    );
 
     if (datasetFlag && planFlag) {
       throw new SfError(prodlyMessages.getMessage('errorDatasetAndPlanFlags', []));
@@ -211,10 +231,12 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       mangedInstanceId,
       metadataFolder: flags['metadata-folder'],
       metadataRollbackOnFailure: flags['metadata-rollback-on-failure'],
-      quickDeploymentComponents: constructQuickDeploymentComponents(metadataQuickSelectComponents),
+      quickDeploymentComponents,
       quickDeploymentComponentsToDelete,
       simulation: simulationFlag,
       testLevel: testOptionFlag as TTestOption,
+      validationId,
+      fallbackToStandardDeployment: flags['fallback-to-standard-deployment'],
     });
 
     this.log(`Checkout launched with Job ID: ${jobId}`);
@@ -240,6 +262,8 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
     quickDeploymentComponentsToDelete,
     simulation,
     testLevel,
+    validationId,
+    fallbackToStandardDeployment,
   }: CheckoutOptions): Promise<string> {
     this.log(`Performing checkout for managed instance with id ${mangedInstanceId}.`);
 
@@ -267,6 +291,9 @@ export default class ProdlyCheckout extends SfCommand<JSONObject> {
       metadataFolder,
       queryFilter: constructQueryFilter(filter),
       validation: simulation ?? false,
+      validationId,
+      // Sent only when asked for, so the backend keeps its default of failing on a rejected validation ID
+      fallbackToStandardDeployment: fallbackToStandardDeployment ? true : undefined,
     };
 
     const request = {

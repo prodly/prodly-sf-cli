@@ -80,7 +80,7 @@ EXAMPLES
   Lists all branch folders
 ```
 
-_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/branch-folders.ts)_
+_See code: [src/commands/prodly/branch-folders.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/branch-folders.ts)_
 
 ## `sf prodly change-types`
 
@@ -121,7 +121,7 @@ EXAMPLES
   Creates a scratch org based on a change type
 ```
 
-_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/change-types.ts)_
+_See code: [src/commands/prodly/change-types.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/change-types.ts)_
 
 ## `sf prodly checkin`
 
@@ -172,7 +172,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkin.ts)_
+_See code: [src/commands/prodly/checkin.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/checkin.ts)_
 
 ## `sf prodly checkout`
 
@@ -183,7 +183,8 @@ USAGE
   $ sf prodly checkout -v <value> -o <value> [--json] [--flags-dir <value>] [-a <value> -r
     NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests] [-f <value>] [--metadata-folder <value>]
     [--destructive-changes-order pre|post -d <value>] [-m <value>] [--metadata-rollback-on-failure] [-b <value>] [-t
-    <value>] [-e] [-q <value>] [-i <value>] [-n <value>] [-z <value>] [-p <value>] [-l]
+    <value>] [-e] [-q <value>] [-i <value>] [-n <value>] [-z <value>] [-p <value>] [--fallback-to-standard-deployment
+    [--validation-id <value> | -l]]
 
 FLAGS
   -a, --apex-test-classes=<value>
@@ -245,6 +246,9 @@ FLAGS
       components. Defaults to pre.
       <options: pre|post>
 
+  --fallback-to-standard-deployment
+      run a standard deployment with tests when Salesforce rejects the --validation-id
+
   --metadata-folder=<value>
       metadata branch folder id to use
 
@@ -252,6 +256,10 @@ FLAGS
       roll back all metadata changes if any component fails to deploy. Defaults to true; use
       --no-metadata-rollback-on-failure to keep the components that deployed (sandboxes and scratch orgs only; production
       deployments always roll back).
+
+  --validation-id=<value>
+      Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+      components
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
@@ -278,9 +286,31 @@ EXAMPLES
   $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Remove old classes" --metadata-quick-select-components-to-delete '[{"type":"ApexClass","ids":["OldClass"]}]' --destructive-changes-order post
   Delete metadata from the managed instance org, after deploying any other quick select components.
   Members already missing from the org are skipped. The metadata destructive changes setting must be enabled in Prodly.
+
+  $ sf prodly:checkout -i f50616b6-57b1-4941-802f-ee0e2506f217 --name "Release 42" --metadata-quick-select-components '[{"type":"ApexClass","ids":["Foo"]}]' --validation-id 0AfXXXXXXXXXXXXXXX
+  Quick deploy the metadata validated by an earlier simulation of the same components, without running the Apex tests again.
+  Read the validation ID from PDRI__Validation_ID__c on the simulation's metadata deployment result. The deployment fails if Salesforce rejects the ID; add --fallback-to-standard-deployment to deploy with tests instead.
+
+FLAG DESCRIPTIONS
+  --fallback-to-standard-deployment  run a standard deployment with tests when Salesforce rejects the --validation-id
+
+    Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
+    deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
+    --apex-test-classes. A quick deploy does not run them, but the CLI still checks --test-option, and checks
+    --apex-test-classes when RunSpecifiedTests is selected.
+
+  --validation-id=<value>
+
+    Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+    components
+
+    Deploys the validated metadata without running the Apex tests again (Salesforce quick deploy). Salesforce deploys
+    what was validated, so the metadata quick select components must match the simulation. Cannot be used with
+    --simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10
+    days, unless --fallback-to-standard-deployment is given.
 ```
 
-_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/checkout.ts)_
+_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/checkout.ts)_
 
 ## `sf prodly deploy`
 
@@ -290,7 +320,8 @@ prodly:deploy command
 USAGE
   $ sf prodly deploy -v <value> -o <value> -n <value> [--json] [--flags-dir <value>] [-a <value> -r
     NoTestRun|RunLocalTests|RunAllTestsInOrg|RunSpecifiedTests] [-m <value>] [--metadata-rollback-on-failure] [-e] [-d
-    <value>] [-q <value> -t <value>] [-b <value>] [-z <value>] [-p <value>] [-l] [-s <value>]
+    <value>] [-q <value> -t <value>] [-b <value>] [-z <value>] [-p <value>] [-s <value>]
+    [--fallback-to-standard-deployment [--validation-id <value> | -l]]
 
 FLAGS
   -a, --apex-test-classes=<value>                 comma separated list of Apex test class names to run when
@@ -316,10 +347,14 @@ FLAGS
   -v, --target-dev-hub=<value>                    (required) Username or alias of the Dev Hub org. Not required if the
                                                   `target-dev-hub` configuration variable is already set.
   -z, --notes=<value>                             notes for the deployment
+      --fallback-to-standard-deployment           run a standard deployment with tests when Salesforce rejects the
+                                                  --validation-id
       --[no-]metadata-rollback-on-failure         roll back all metadata changes if any component fails to deploy.
                                                   Defaults to true; use --no-metadata-rollback-on-failure to keep the
                                                   components that deployed (sandboxes and scratch orgs only; production
                                                   deployments always roll back).
+      --validation-id=<value>                     Salesforce validation ID (0Af...) of an earlier metadata simulation to
+                                                  quick deploy; requires metadata quick select components
 
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
@@ -342,9 +377,31 @@ EXAMPLES
 
   $ sf prodly:deploy --target-org test-utxac7gbati9@example.com --target-dev-hub jsmith@acme.com --source "UAT Sandbox Connection"
   Command output... deploying to the scratch org from the UAT sandbox, using the named connection record in the dev hub, control org. Long param names.
+
+  $ sf prodly:deploy --target-org test-utxac7gbati9@example.com -n "Release 42" --metadata-quick-select-components '[{"type":"ApexClass","ids":["Foo"]}]' --validation-id 0AfXXXXXXXXXXXXXXX
+  Quick deploy the metadata validated by an earlier simulation of the same components, without running the Apex tests again.
+  Read the validation ID from PDRI__Validation_ID__c on the simulation's metadata deployment result. The deployment fails if Salesforce rejects the ID; add --fallback-to-standard-deployment to deploy with tests instead.
+
+FLAG DESCRIPTIONS
+  --fallback-to-standard-deployment  run a standard deployment with tests when Salesforce rejects the --validation-id
+
+    Requires --validation-id. When Salesforce rejects the validation ID, the metadata quick select components are
+    deployed as a standard deployment instead of failing. The standard deployment runs the tests from --test-option and
+    --apex-test-classes. A quick deploy does not run them, but the CLI still checks --test-option, and checks
+    --apex-test-classes when RunSpecifiedTests is selected.
+
+  --validation-id=<value>
+
+    Salesforce validation ID (0Af...) of an earlier metadata simulation to quick deploy; requires metadata quick select
+    components
+
+    Deploys the validated metadata without running the Apex tests again (Salesforce quick deploy). Salesforce deploys
+    what was validated, so the metadata quick select components must match the simulation. Cannot be used with
+    --simulation. The deployment fails if Salesforce rejects the ID, for example when the validation is older than 10
+    days, unless --fallback-to-standard-deployment is given.
 ```
 
-_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/deploy.ts)_
+_See code: [src/commands/prodly/deploy.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/deploy.ts)_
 
 ## `sf prodly jobs`
 
@@ -373,7 +430,7 @@ EXAMPLES
   Print the job status for the provided job Id.
 ```
 
-_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/jobs.ts)_
+_See code: [src/commands/prodly/jobs.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/jobs.ts)_
 
 ## `sf prodly manage`
 
@@ -425,7 +482,7 @@ EXAMPLES
   Refresh the managed instance org ID after a sandbox has been refreshed.
 ```
 
-_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/manage.ts)_
+_See code: [src/commands/prodly/manage.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/manage.ts)_
 
 ## `sf prodly releases`
 
@@ -465,7 +522,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/releases.ts)_
+_See code: [src/commands/prodly/releases.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/releases.ts)_
 
 ## `sf prodly version`
 
@@ -510,7 +567,7 @@ EXAMPLES
   The instance should be managed by the Prodly account associated with the default DevHub control org.
 ```
 
-_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.0/src/commands/prodly/version.ts)_
+_See code: [src/commands/prodly/version.ts](https://github.com/prodly/prodly-sf-cli/blob/v1.8.1/src/commands/prodly/version.ts)_
 
 <!-- commandsstop -->
 

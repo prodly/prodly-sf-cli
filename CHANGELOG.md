@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1] - 2026-12-09
+
+### Added
+
+- `prodly:checkout` and `prodly:deploy` now support `--validation-id` to deploy the metadata quick select components with the Salesforce validation ID (starts with `0Af`, 15 or 18 characters) of an earlier metadata simulation. Salesforce then deploys what was validated without running the Apex tests again (Salesforce quick deploy). The metadata quick select components must match the simulation. Cannot be used with `--simulation`.
+- `prodly:checkout` and `prodly:deploy` now support `--fallback-to-standard-deployment`, used with `--validation-id`. When Salesforce rejects the validation ID, for example because the validation is older than 10 days, the components are deployed as a standard deployment with the tests from `--test-option` and `--apex-test-classes`. Without it, the deployment fails.
+
 ## [1.8.0] - 2026-10-20
 
 ### Added
