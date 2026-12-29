@@ -174,7 +174,7 @@ describe('prodly checkin', () => {
   });
 
   it('checks in a deployment plan', async () => {
-    await runCheckin(['--deployment-plan-id', PLAN_ID]);
+    await runCheckin(['-p', PLAN_ID]);
 
     expect(sentBody()).to.deep.equal({
       instanceId: INSTANCE_ID,

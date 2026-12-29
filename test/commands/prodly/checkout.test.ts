@@ -187,7 +187,7 @@ describe('prodly checkout', () => {
   });
 
   it('deploys a deployment plan', async () => {
-    await runCheckout(['--deployment-plan-id', PLAN_ID]);
+    await runCheckout(['-p', PLAN_ID]);
 
     expect(sentBody()).to.deep.equal({ instanceId: INSTANCE_ID, name: 'CI deployment', deploymentPlanId: PLAN_ID });
   });

@@ -178,7 +178,7 @@ describe('prodly deploy', () => {
   });
 
   it('deploys a deployment plan', async () => {
-    await runDeploy(['--deployment-plan-id', PLAN_ID]);
+    await runDeploy(['-p', PLAN_ID]);
 
     expect(sentBody()).to.deep.equal({
       sourceInstanceId: SOURCE_ID,

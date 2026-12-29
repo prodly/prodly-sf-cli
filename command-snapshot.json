@@ -3,7 +3,7 @@
     "alias": [],
     "command": "prodly:checkin",
     "flagAliases": [],
-    "flagChars": ["b", "c", "i", "m", "q", "x", "z"],
+    "flagChars": ["b", "c", "i", "m", "p", "q", "x", "z"],
     "flags": [
       "branch",
       "commit-message",
@@ -26,7 +26,7 @@
     "alias": [],
     "command": "prodly:checkout",
     "flagAliases": [],
-    "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "q", "t", "w", "x", "z"],
+    "flagChars": ["b", "c", "d", "e", "i", "l", "m", "n", "p", "q", "t", "w", "x", "z"],
     "flags": [
       "branch",
       "control-org",
@@ -69,7 +69,7 @@
     "alias": [],
     "command": "prodly:deploy",
     "flagAliases": [],
-    "flagChars": ["c", "e", "l", "m", "n", "q", "t", "w", "x", "z"],
+    "flagChars": ["c", "e", "l", "m", "n", "p", "q", "t", "w", "x", "z"],
     "flags": [
       "control-org",
       "data-set-id",

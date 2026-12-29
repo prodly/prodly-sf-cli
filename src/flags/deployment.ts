@@ -49,7 +49,7 @@ export const dataSetIdFlag = (messages: CommandMessages) =>
 /** With validation, the command's messages explain why a plan can't be validated. */
 export const deploymentPlanIdFlag = (messages: CommandMessages, { validation }: { validation: boolean }) =>
   Flags.salesforceId({
-    char: undefined,
+    char: 'p',
     length: 'both',
     ...(validation
       ? text(messages, 'deployment-plan-id')
