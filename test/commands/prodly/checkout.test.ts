@@ -742,7 +742,7 @@ describe('prodly checkout', () => {
         `--deployment-plan-id=${PLAN_ID} cannot also be provided when using --data-set-id`
       ));
 
-    // Prodly can't validate a deployment plan: it would deploy the plan's data.
+    // Prodly can't validate a deployment plan.
     it('does not take --validation with --deployment-plan-id', () =>
       expectRefused(
         ['--deployment-plan-id', PLAN_ID, '--validation'],
