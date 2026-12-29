@@ -341,7 +341,7 @@ FLAG DESCRIPTIONS
     older than 10 days, unless you also give --fallback-to-standard-deployment.
 ```
 
-_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/checkout.ts)_
+_See code: [src/commands/prodly/checkout.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/checkout.ts)_
 
 ## `sf prodly create scratch-org`
 
@@ -637,7 +637,7 @@ EXAMPLES
     $ sf prodly get job --control-org my-control-org --job-id 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f --json
 ```
 
-_See code: [src/commands/prodly/get/job.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/get/job.ts)_
+_See code: [src/commands/prodly/get/job.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/get/job.ts)_
 
 ## `sf prodly link branch`
 
@@ -717,7 +717,7 @@ EXAMPLES
     $ sf prodly list branch-folder --control-org my-control-org --json
 ```
 
-_See code: [src/commands/prodly/list/branch-folder.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/branch-folder.ts)_
+_See code: [src/commands/prodly/list/branch-folder.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/list/branch-folder.ts)_
 
 ## `sf prodly list change-type`
 
@@ -791,7 +791,7 @@ EXAMPLES
     $ sf prodly list instance --control-org my-control-org --json
 ```
 
-_See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.0.0/src/commands/prodly/list/instance.ts)_
+_See code: [src/commands/prodly/list/instance.ts](https://github.com/prodly/prodly-sf-cli/blob/v2.1.0/src/commands/prodly/list/instance.ts)_
 
 ## `sf prodly list release`
 
