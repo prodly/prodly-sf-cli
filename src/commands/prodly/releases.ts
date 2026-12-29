@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { getReleases } from '../../services/release-configurations.js';
 import { postReleases } from '../../services/releases.js';
 import { JSONObject } from '../../types/generic.js';
@@ -16,7 +17,7 @@ export default class ProdlyReleases extends SfCommand<JSONObject> {
 
   public static readonly flags = {
     'api-version': Flags.orgApiVersion(),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'deactivate-all-events': Flags.boolean({
       char: 'a',
       relationships: [{ type: 'some', flags: ['deploy'] }],

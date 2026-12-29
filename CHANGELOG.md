@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0] - 2026-12-07
+
+### Added
+
+- `--control-org` is now accepted as an alias for `--target-dev-hub` on every command.
+
+### Changed
+
+- The Prodly control org passed as `--target-dev-hub` (`-v`) no longer has to be a Dev Hub. Every command accepts any authorized org that is a Prodly control org. The flag name, its short form and the `target-dev-hub` configuration variable default are unchanged, so existing pipelines keep working.
+- `prodly:change-types --create` still requires the control org to be a Dev Hub, and fails with a clear error before submitting anything when it is not.
+- Help text and error messages now refer to the "control org" instead of the "Dev Hub".
+
 ## [1.8.0] - 2026-10-20
 
 ### Added

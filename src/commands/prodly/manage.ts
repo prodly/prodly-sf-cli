@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { createConnection, queryConnection, queryConnections } from '../../services/connections.js';
 import {
   getManagedInstance,
@@ -24,7 +25,7 @@ export default class ProdlyManage extends SfCommand<JSONObject> {
   public static readonly examples = commandMessages.getMessages('examples');
 
   public static readonly flags = {
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'target-org': Flags.requiredOrg(),
     comment: Flags.string({ char: 'c', summary: prodlyMessages.getMessage('commentFlagDescription') }),
     connection: Flags.string({ char: 'n', summary: prodlyMessages.getMessage('connectionFlagDescription') }),
@@ -193,7 +194,7 @@ export default class ProdlyManage extends SfCommand<JSONObject> {
         const orgId = connection.PDRI__OrganizationId__c;
 
         // Retrieve the managed instance associated with target org
-        // DevHub control org is never used as the default
+        // The control org is never used as the default
         const managedInstance = await getManagedInstance({ hubConn, orgId, print });
         if (!managedInstance) {
           throw new SfError(prodlyMessages.getMessage('errorManagedInstaceNotFound'));

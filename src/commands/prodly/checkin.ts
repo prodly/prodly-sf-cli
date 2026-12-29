@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { constructQueryFilter, constructQuickDeploymentComponents } from '../../helpers/index.js';
 import { updateConnection } from '../../services/connections.js';
 import { getManagedInstance } from '../../services/manage-instances.js';
@@ -19,7 +20,7 @@ export default class ProdlyCheckin extends SfCommand<JSONObject> {
   public static readonly flags = {
     'data-folder': Flags.string({ char: 'f', summary: prodlyMessages.getMessage('dataBranchFolderFlagDescription') }),
     'metadata-folder': Flags.string({ summary: prodlyMessages.getMessage('metadataBranchFolderFlagDescription') }),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     'target-org': Flags.requiredOrg(),
     'metadata-quick-select-components': Flags.string({
       char: 'm',
@@ -116,7 +117,7 @@ export default class ProdlyCheckin extends SfCommand<JSONObject> {
       mangedInstanceId = instanceFlag;
     } else {
       // Retrieve the managed instance associated with target org
-      // DevHub control org is never used as the default
+      // The control org is never used as the default
       const managedInstance = await getManagedInstance({ hubConn, orgId: org.getOrgId(), print });
       if (!managedInstance) {
         throw new SfError(prodlyMessages.getMessage('errorManagedInstaceNotFound'));

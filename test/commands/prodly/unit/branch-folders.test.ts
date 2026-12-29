@@ -17,7 +17,7 @@ describe('prodly:branch-folders', () => {
       await ProdlyBranchFolders.run([]);
     } catch (error) {
       if (error instanceof SfError) {
-        expect(error.message).to.include('No default dev hub found');
+        expect(error.message).to.include('No default control org found');
       }
     }
   });

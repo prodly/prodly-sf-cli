@@ -1,5 +1,6 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
+import { controlOrgFlag } from '../../flags/control-org.js';
 import { getVCSRepoFolders } from '../../services/configuration-management.js';
 import { JSONObject } from '../../types/generic.js';
 import { VCSRepoFolder } from '../../types/prodly.js';
@@ -19,7 +20,7 @@ export default class ProdlyBranchFolders extends SfCommand<JSONObject> {
 
   public static readonly flags = {
     'api-version': Flags.orgApiVersion(),
-    'target-dev-hub': Flags.requiredHub(),
+    'target-dev-hub': controlOrgFlag(),
     list: Flags.boolean({
       char: 'l',
       required: true,
