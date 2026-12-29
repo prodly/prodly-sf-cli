@@ -134,7 +134,7 @@ describe('prodly manage instance', () => {
       expect(requestStub.called).to.equal(false);
     });
 
-    for (const flag of ['--version', '--comment', '--refresh', '--wait']) {
+    for (const flag of ['--version', '--comment', '--refresh', '--wait', '-i']) {
       it(`has no ${flag} flag`, async () => {
         const error = await expectError(() => runManage([flag]));
 

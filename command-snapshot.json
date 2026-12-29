@@ -160,7 +160,7 @@
     "alias": [],
     "command": "prodly:manage:instance",
     "flagAliases": [],
-    "flagChars": ["c", "i", "o"],
+    "flagChars": ["c", "o"],
     "flags": ["connection-id", "control-org", "flags-dir", "json", "label", "target-org"],
     "plugin": "prodlysfcli"
   },

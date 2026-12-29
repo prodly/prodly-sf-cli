@@ -31,6 +31,7 @@ export default class ProdlyManageInstance extends SfCommand<ProdlyManageInstance
     // The key prefix of Prodly's custom objects differs between orgs, so the flag can't check it with startsWith.
     // eslint-disable-next-line sf-plugin/id-flag-suggestions
     'connection-id': Flags.salesforceId({
+      char: undefined,
       summary: messages.getMessage('flags.connection-id.summary'),
       length: 'both',
     }),

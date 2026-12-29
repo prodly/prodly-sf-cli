@@ -838,12 +838,13 @@ Manage a Salesforce org in a Prodly account.
 
 ```
 USAGE
-  $ sf prodly manage instance -c <value> -o <value> --label <value> [--json] [--flags-dir <value>] [-i <value>]
+  $ sf prodly manage instance -c <value> -o <value> --label <value> [--json] [--flags-dir <value>] [--connection-id
+    <value>]
 
 FLAGS
   -c, --control-org=<value>    (required) Username or alias of the Prodly control org.
-  -i, --connection-id=<value>  Record ID of an existing Prodly connection to the org.
   -o, --target-org=<value>     (required) Username or alias of the org to manage.
+      --connection-id=<value>  Record ID of an existing Prodly connection to the org.
       --label=<value>          (required) Name of the managed instance in Prodly, unique in the account (up to 80
                                characters).
 
