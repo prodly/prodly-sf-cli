@@ -2,7 +2,7 @@ import { Messages, Org } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { api } from '../../../api/client.js';
 import { JobStarted, ManageInstanceRequest, OrgType } from '../../../api/types.js';
-import { controlOrgFlag } from '../../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../../flags/control-org.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('prodlysfcli', 'prodly.manage.instance');
@@ -38,7 +38,7 @@ export default class ProdlyManageInstance extends SfCommand<ProdlyManageInstance
   };
 
   public async run(): Promise<ProdlyManageInstanceResult> {
-    const { flags } = await this.parse(ProdlyManageInstance);
+    const { flags, raw } = await this.parse(ProdlyManageInstance);
     const org = flags['target-org'];
     const orgId = org.getOrgId();
     const label = flags.label;
@@ -61,7 +61,8 @@ export default class ProdlyManageInstance extends SfCommand<ProdlyManageInstance
       body,
     });
     this.log(messages.getMessage('info.JobStarted', [started.job.id]));
-    this.log(messages.getMessage('info.FollowJob', [started.job.id]));
+    const controlOrg = typedControlOrg(raw);
+    this.log(messages.getMessage('info.FollowJob', [controlOrg, started.job.id, controlOrg]));
     return started;
   }
 }

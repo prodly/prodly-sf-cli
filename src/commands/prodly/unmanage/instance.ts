@@ -1,7 +1,7 @@
 import { Messages, SfError } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { api } from '../../../api/client.js';
-import { controlOrgFlag } from '../../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../../flags/control-org.js';
 import { terminal } from '../../../helpers/terminal.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -31,7 +31,7 @@ export default class ProdlyUnmanageInstance extends SfCommand<ProdlyUnmanageInst
   };
 
   public async run(): Promise<ProdlyUnmanageInstanceResult> {
-    const { flags } = await this.parse(ProdlyUnmanageInstance);
+    const { flags, raw } = await this.parse(ProdlyUnmanageInstance);
     const instanceId = flags['instance-id'];
 
     if (!flags['no-prompt']) {
@@ -39,7 +39,7 @@ export default class ProdlyUnmanageInstance extends SfCommand<ProdlyUnmanageInst
         throw new SfError(
           messages.getMessage('error.ConfirmationNeeded'),
           'ConfirmationNeeded',
-          messages.getMessages('error.ConfirmationNeeded.actions', [instanceId])
+          messages.getMessages('error.ConfirmationNeeded.actions', [typedControlOrg(raw), instanceId])
         );
       }
       const answer = await terminal.ask(`${messages.getMessage('prompt.Confirm', [instanceId])} `);

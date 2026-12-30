@@ -66,7 +66,7 @@ describe('prodly manage instance', () => {
     expect(result).to.deep.equal(JOB_STARTED);
     expect(logs()).to.deep.equal([
       'Managing the org started. Job ID: job-1',
-      'Run "prodly get job --control-org <control-org> --job-id job-1" to follow it, then "prodly list instance" to find the new instance\'s ID.',
+      `Run "sf prodly get job --control-org ${controlOrg.username} --job-id job-1" to follow it, then "sf prodly list instance --control-org ${controlOrg.username}" to find the new instance's ID.`,
     ]);
   });
 

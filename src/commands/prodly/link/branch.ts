@@ -2,7 +2,7 @@ import { Messages } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { api } from '../../../api/client.js';
 import { JobStarted, LinkBranchRequest } from '../../../api/types.js';
-import { controlOrgFlag } from '../../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../../flags/control-org.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('prodlysfcli', 'prodly.link.branch');
@@ -32,7 +32,7 @@ export default class ProdlyLinkBranch extends SfCommand<ProdlyLinkBranchResult> 
   };
 
   public async run(): Promise<ProdlyLinkBranchResult> {
-    const { flags } = await this.parse(ProdlyLinkBranch);
+    const { flags, raw } = await this.parse(ProdlyLinkBranch);
 
     const newBranch = flags['new-branch'];
     const body: LinkBranchRequest = { sourceBranch: flags['source-branch'], ...(newBranch ? { newBranch } : {}) };
@@ -43,7 +43,7 @@ export default class ProdlyLinkBranch extends SfCommand<ProdlyLinkBranchResult> 
       body,
     });
     this.log(messages.getMessage('info.JobStarted', [started.job.id]));
-    this.log(messages.getMessage('info.FollowJob', [started.job.id]));
+    this.log(messages.getMessage('info.FollowJob', [typedControlOrg(raw), started.job.id]));
     return started;
   }
 }

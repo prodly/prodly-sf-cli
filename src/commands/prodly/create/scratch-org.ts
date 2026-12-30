@@ -2,7 +2,7 @@ import { Messages } from '@salesforce/core';
 import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { api } from '../../../api/client.js';
 import { CreateScratchOrgRequest, JobStarted } from '../../../api/types.js';
-import { controlOrgFlag } from '../../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../../flags/control-org.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('prodlysfcli', 'prodly.create.scratch-org');
@@ -32,7 +32,7 @@ export default class ProdlyCreateScratchOrg extends SfCommand<ProdlyCreateScratc
   };
 
   public async run(): Promise<ProdlyCreateScratchOrgResult> {
-    const { flags } = await this.parse(ProdlyCreateScratchOrg);
+    const { flags, raw } = await this.parse(ProdlyCreateScratchOrg);
 
     const body: CreateScratchOrgRequest = {
       changeTypeId: flags['change-type-id'],
@@ -46,7 +46,7 @@ export default class ProdlyCreateScratchOrg extends SfCommand<ProdlyCreateScratc
       body,
     });
     this.log(messages.getMessage('info.JobStarted', [started.job.id]));
-    this.log(messages.getMessage('info.FollowJob', [started.job.id]));
+    this.log(messages.getMessage('info.FollowJob', [typedControlOrg(raw), started.job.id]));
     return started;
   }
 }

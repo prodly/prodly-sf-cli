@@ -97,7 +97,9 @@ describe('prodly unmanage instance', () => {
 
       expect(error.name).to.equal('ConfirmationNeeded');
       expect(error.message).to.include('--no-prompt');
-      expect((error as SfError).actions?.join('\n')).to.include(`--instance-id ${INSTANCE_ID} --no-prompt`);
+      expect((error as SfError).actions?.join('\n')).to.include(
+        `"sf prodly unmanage instance --control-org ${controlOrg.username} --instance-id ${INSTANCE_ID} --no-prompt"`
+      );
       expect(ask.called).to.equal(false);
       expect(requestStub.called).to.equal(false);
     });

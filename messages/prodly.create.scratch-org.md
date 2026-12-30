@@ -30,4 +30,4 @@ Creating the scratch org started. Job ID: %s
 
 # info.FollowJob
 
-Run "prodly get job --control-org <control-org> --job-id %s" to follow it.
+Run "sf prodly get job --control-org %s --job-id %s" to follow it.

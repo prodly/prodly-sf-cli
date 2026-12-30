@@ -63,7 +63,7 @@ describe('prodly create scratch-org', () => {
     expect(result).to.deep.equal(JOB_STARTED);
     expect(logs()).to.deep.equal([
       'Creating the scratch org started. Job ID: job-1',
-      'Run "prodly get job --control-org <control-org> --job-id job-1" to follow it.',
+      `Run "sf prodly get job --control-org ${controlOrg.username} --job-id job-1" to follow it.`,
     ]);
   });
 
