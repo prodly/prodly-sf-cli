@@ -36,6 +36,7 @@ const BARE: ChangeType = {
   ...FULL,
   environmentType: null,
   durationDays: null,
+  features: null,
   source: null,
   dataSet: null,
   deploymentPlan: null,
@@ -63,7 +64,7 @@ describe('prodly get change-type', () => {
     $$.restore();
   });
 
-  it("gets the change type for the control org and prints v1's fields", async () => {
+  it("gets the change type for the control org and prints its fields", async () => {
     const result = await runGet();
 
     expect(requestStub.calledOnce).to.equal(true);
@@ -78,6 +79,7 @@ describe('prodly get change-type', () => {
       'Environment Type': 'Scratch Org',
       Source: 'Control (00D5g000000AbCdEAK)',
       Packages: '04t5g000000PkG1AAC, 04t5g000000PkG2AAC',
+      Features: 'Communities, ServiceCloud',
       'Metadata Filter': '(a0D5g000000FiLtEAC)',
       'Data Set': 'Price books (a0B5g000000DaTaEAC)',
       'Deployment Plan': 'Pricing plan (a0C5g000000PlAnEAC)',

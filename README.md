@@ -587,8 +587,8 @@ DESCRIPTION
   Get a change type of a Prodly account.
 
   Prints the change type given by --change-type-id: its environment type, the managed instance it takes metadata and
-  data from, the packages, metadata filter, data set and deployment plan it uses, and how many days its scratch orgs
-  last. With --json the command returns every field of the change type.
+  data from, the packages, scratch org features, metadata filter, data set and deployment plan it uses, and how many
+  days its scratch orgs last. With --json the command returns every field of the change type.
 
 EXAMPLES
   Get a change type, using the control org with the alias my-control-org:

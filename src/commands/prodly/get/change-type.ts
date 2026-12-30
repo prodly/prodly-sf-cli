@@ -41,6 +41,7 @@ export default class ProdlyGetChangeType extends SfCommand<ProdlyGetChangeTypeRe
       ['Environment Type', changeType.environmentType],
       ['Source', changeType.source ? withId(changeType.source.name, changeType.source.orgId) : null],
       ['Packages', changeType.packageIds.join(', ') || null],
+      ['Features', changeType.features?.split(';').join(', ') ?? null],
       ['Metadata Filter', record(changeType.metadataFilter)],
       ['Data Set', record(changeType.dataSet)],
       ['Deployment Plan', record(changeType.deploymentPlan)],
