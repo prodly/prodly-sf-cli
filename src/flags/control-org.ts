@@ -14,3 +14,9 @@ export const controlOrgFlag = Flags.requiredOrg({
   default: undefined,
   defaultHelp: undefined,
 });
+
+type ParsedToken = { type: string; flag?: string; input: string };
+
+/** The control org as it was typed, for the commands to run next. Its username may not be meant for a pipeline's log. */
+export const typedControlOrg = (raw: ParsedToken[]): string =>
+  raw.filter(({ type, flag }) => type === 'flag' && flag === 'control-org').at(-1)?.input ?? '<control-org>';

@@ -208,11 +208,11 @@ See it in Prodly: %s
 
 # info.ResultLinkLookFailed
 
-Couldn't look up the deployment result, but the checkout goes on. Run "prodly get job --control-org <control-org> --job-id %s" to find it later. The error: %s
+Couldn't look up the deployment result, but the checkout goes on. Run "sf prodly get job --control-org %s --job-id %s" to find it later. The error: %s
 
 # info.NoResultLinkYet
 
-Prodly hasn't created the deployment result yet. Run "prodly get job --control-org <control-org> --job-id %s" to find it later.
+Prodly hasn't created the deployment result yet. Run "sf prodly get job --control-org %s --job-id %s" to find it later.
 
 # info.NoMetadataToWaitFor
 
@@ -264,7 +264,7 @@ The job ended with the status %s, but Prodly has no metadata result for it, so t
 
 # error.Metadata.actions.job
 
-- Run "prodly get job --control-org <control-org> --job-id %s" for the job's details.
+- Run "sf prodly get job --control-org %s --job-id %s" for the job's details.
 
 # error.WaitFailed
 
@@ -272,4 +272,4 @@ Stopped waiting after %s failed attempts in a row to read the job: %s
 
 # error.WaitFailed.actions
 
-- The checkout may still be running. Run "prodly get job --control-org <control-org> --job-id %s" to check it.
+- The checkout may still be running. Run "sf prodly get job --control-org %s --job-id %s" to check it.

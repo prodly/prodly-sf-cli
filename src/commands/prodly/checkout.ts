@@ -6,7 +6,7 @@ import { clock } from '../../helpers/clock.js';
 import { failedTestLines, failedTestsMissing } from '../../helpers/failed-tests.js';
 import { constructQueryFilter, parseMetadataComponents, readManifest, specifiedTests } from '../../helpers/index.js';
 import { TEST_OPTIONS } from '../../constants/index.js';
-import { controlOrgFlag } from '../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../flags/control-org.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('prodlysfcli', 'prodly.checkout');
@@ -187,8 +187,11 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
     }),
   };
 
+  private controlOrg = '';
+
   public async run(): Promise<ProdlyCheckoutResult> {
-    const { flags } = await this.parse(ProdlyCheckout);
+    const { flags, raw } = await this.parse(ProdlyCheckout);
+    this.controlOrg = typedControlOrg(raw);
 
     const { components, componentsToDelete, destructiveChangesOrder } = await readMetadataFlags(flags);
     const validationId = flags['validation-id'];
@@ -263,7 +266,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
     const job = await this.waitForMetadata(org, jobId, link.deploymentResultId !== null);
     const deploymentResultUrl = job.deploymentResultUrl ?? link.deploymentResultUrl;
     if (job.metadata?.result !== SUCCESS) {
-      throw metadataError(await lookForFailedTests(org, job), kind, deploymentResultUrl);
+      throw metadataError(await lookForFailedTests(org, job), kind, deploymentResultUrl, this.controlOrg);
     }
 
     this.log(messages.getMessage(`info.${kind}Succeeded`));
@@ -293,7 +296,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
         // eslint-disable-next-line no-await-in-loop
         job = await getJob(org, jobId);
       } catch (error) {
-        this.log(messages.getMessage('info.ResultLinkLookFailed', [jobId, firstLine(error)]));
+        this.log(messages.getMessage('info.ResultLinkLookFailed', [this.controlOrg, jobId, firstLine(error)]));
         return NO_RESULT_LINK;
       }
       if (job.deploymentResultId) {
@@ -302,7 +305,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
       }
       if (ENDED_JOB_STATUSES.has(job.status)) break;
     }
-    this.log(messages.getMessage('info.NoResultLinkYet', [jobId]));
+    this.log(messages.getMessage('info.NoResultLinkYet', [this.controlOrg, jobId]));
     return NO_RESULT_LINK;
   }
 
@@ -328,7 +331,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
           throw new SfError(
             messages.getMessage('error.WaitFailed', [failedLooks, firstLine(error)]),
             'WaitFailed',
-            messages.getMessages('error.WaitFailed.actions', [jobId])
+            messages.getMessages('error.WaitFailed.actions', [this.controlOrg, jobId])
           );
         }
         this.log(messages.getMessage('info.LookFailed', [firstLine(error)]));
@@ -413,14 +416,19 @@ const lookForFailedTests = async (org: Org, job: Job): Promise<Job> => {
   return latest;
 };
 
-const metadataError = (job: Job, kind: 'Validation' | 'Deployment', deploymentResultUrl: string | null): SfError => {
+const metadataError = (
+  job: Job,
+  kind: 'Validation' | 'Deployment',
+  deploymentResultUrl: string | null,
+  controlOrg: string
+): SfError => {
   const { metadata } = job;
   const lines = metadata?.result
     ? [messages.getMessage(`error.${kind}Failed`, [metadata.result]), metadata.error, ...failedTestLines(metadata)]
     : [messages.getMessage('error.OutcomeUnknown', [job.status]), job.error];
   const actions = deploymentResultUrl
     ? messages.getMessages('error.Metadata.actions.url', [deploymentResultUrl])
-    : messages.getMessages('error.Metadata.actions.job', [job.id]);
+    : messages.getMessages('error.Metadata.actions.job', [controlOrg, job.id]);
   const error = new SfError(
     lines.filter(Boolean).join('\n'),
     metadata?.result ? `Metadata${kind}Failed` : 'MetadataOutcomeUnknown',
