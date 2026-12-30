@@ -48,7 +48,9 @@ type Kind = 'Validation' | 'Deployment';
 export class DeploymentJob {
   public constructor(
     private readonly commandMessages: Messages<string>,
-    private readonly log: (line: string) => void
+    private readonly log: (line: string) => void,
+    /** As it was typed, for the commands to run next. */
+    private readonly controlOrg: string
   ) {}
 
   public async start({ org, path, body, wait }: DeploymentJobRequest): Promise<DeploymentJobResult> {
@@ -72,7 +74,7 @@ export class DeploymentJob {
     const job = await this.waitForMetadata(org, jobId, link.deploymentResultId !== null);
     const deploymentResultUrl = job.deploymentResultUrl ?? link.deploymentResultUrl;
     if (job.metadata?.result !== SUCCESS) {
-      throw metadataError(await lookForFailedTests(org, job), kind, deploymentResultUrl);
+      throw metadataError(await lookForFailedTests(org, job), kind, deploymentResultUrl, this.controlOrg);
     }
 
     this.log(messages.getMessage(`info.${kind}Succeeded`));
@@ -102,7 +104,9 @@ export class DeploymentJob {
         // eslint-disable-next-line no-await-in-loop
         job = await getJob(org, jobId);
       } catch (error) {
-        this.log(this.commandMessages.getMessage('info.ResultLinkLookFailed', [jobId, firstLine(error)]));
+        this.log(
+          this.commandMessages.getMessage('info.ResultLinkLookFailed', [this.controlOrg, jobId, firstLine(error)])
+        );
         return NO_RESULT_LINK;
       }
       if (job.deploymentResultId) {
@@ -111,7 +115,7 @@ export class DeploymentJob {
       }
       if (ENDED_JOB_STATUSES.has(job.status)) break;
     }
-    this.log(messages.getMessage('info.NoResultLinkYet', [jobId]));
+    this.log(messages.getMessage('info.NoResultLinkYet', [this.controlOrg, jobId]));
     return NO_RESULT_LINK;
   }
 
@@ -137,7 +141,7 @@ export class DeploymentJob {
           throw new SfError(
             messages.getMessage('error.WaitFailed', [failedLooks, firstLine(error)]),
             'WaitFailed',
-            this.commandMessages.getMessages('error.WaitFailed.actions', [jobId])
+            this.commandMessages.getMessages('error.WaitFailed.actions', [this.controlOrg, jobId])
           );
         }
         this.log(messages.getMessage('info.LookFailed', [firstLine(error)]));
@@ -188,14 +192,14 @@ const lookForFailedTests = async (org: Org, job: Job): Promise<Job> => {
   return latest;
 };
 
-const metadataError = (job: Job, kind: Kind, deploymentResultUrl: string | null): SfError => {
+const metadataError = (job: Job, kind: Kind, deploymentResultUrl: string | null, controlOrg: string): SfError => {
   const { metadata } = job;
   const lines = metadata?.result
     ? [messages.getMessage(`error.${kind}Failed`, [metadata.result]), metadata.error, ...failedTestLines(metadata)]
     : [messages.getMessage('error.OutcomeUnknown', [job.status]), job.error];
   const actions = deploymentResultUrl
     ? messages.getMessages('error.Metadata.actions.url', [deploymentResultUrl])
-    : messages.getMessages('error.Metadata.actions.job', [job.id]);
+    : messages.getMessages('error.Metadata.actions.job', [controlOrg, job.id]);
   const error = new SfError(
     lines.filter(Boolean).join('\n'),
     metadata?.result ? `Metadata${kind}Failed` : 'MetadataOutcomeUnknown',

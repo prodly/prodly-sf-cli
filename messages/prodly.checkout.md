@@ -200,7 +200,7 @@ Nothing to deploy. The manifest files list no components, and no data set or dep
 
 # info.ResultLinkLookFailed
 
-Couldn't look up the deployment result, but the checkout goes on. Run "prodly get job --control-org <control-org> --job-id %s" to find it later. The error: %s
+Couldn't look up the deployment result, but the checkout goes on. Run "sf prodly get job --control-org %s --job-id %s" to find it later. The error: %s
 
 # info.NoMetadataToWaitFor
 
@@ -208,4 +208,4 @@ Not waiting: --wait waits for metadata, and this checkout deploys only data.
 
 # error.WaitFailed.actions
 
-- The checkout may still be running. Run "prodly get job --control-org <control-org> --job-id %s" to check it.
+- The checkout may still be running. Run "sf prodly get job --control-org %s --job-id %s" to check it.

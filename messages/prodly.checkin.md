@@ -80,7 +80,7 @@ Check-in started. Job ID: %s
 
 # info.ResultLinkLookFailed
 
-Couldn't look up the deployment result, but the check-in goes on. Run "prodly get job --control-org <control-org> --job-id %s" to find it later. The error: %s
+Couldn't look up the deployment result, but the check-in goes on. Run "sf prodly get job --control-org %s --job-id %s" to find it later. The error: %s
 
 # info.NothingToCheckIn
 

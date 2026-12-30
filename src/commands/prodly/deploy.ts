@@ -3,7 +3,7 @@ import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { DeploymentRequest } from '../../api/types.js';
 import { DeploymentJob, DeploymentJobResult, NOTHING_STARTED } from '../../helpers/deployment-job.js';
 import { dataFields, leavesNothing, readComponents, testFields } from '../../helpers/request.js';
-import { controlOrgFlag } from '../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../flags/control-org.js';
 import {
   dataSetIdFlag,
   deactivateEventsFlag,
@@ -56,7 +56,7 @@ export default class ProdlyDeploy extends SfCommand<ProdlyDeployResult> {
   };
 
   public async run(): Promise<ProdlyDeployResult> {
-    const { flags } = await this.parse(ProdlyDeploy);
+    const { flags, raw } = await this.parse(ProdlyDeploy);
 
     const components = await readComponents(flags);
     if (leavesNothing([flags.manifest], [components], flags)) {
@@ -75,7 +75,7 @@ export default class ProdlyDeploy extends SfCommand<ProdlyDeployResult> {
       metadata: components ? { components, ...testFields(flags) } : undefined,
     };
 
-    return new DeploymentJob(messages, (line) => this.log(line)).start({
+    return new DeploymentJob(messages, (line) => this.log(line), typedControlOrg(raw)).start({
       org: flags['control-org'],
       path: '/deployment',
       body,

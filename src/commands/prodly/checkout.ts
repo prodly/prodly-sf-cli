@@ -4,7 +4,7 @@ import { CheckoutRequest, JobMetadata, JobStarted } from '../../api/types.js';
 import { DeploymentJob, NOTHING_STARTED } from '../../helpers/deployment-job.js';
 import { parseMetadataComponents, readManifest } from '../../helpers/index.js';
 import { dataFields, leavesNothing, readComponents, testFields } from '../../helpers/request.js';
-import { controlOrgFlag } from '../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../flags/control-org.js';
 import {
   branchFlag,
   dataFolderIdFlag,
@@ -118,7 +118,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
   };
 
   public async run(): Promise<ProdlyCheckoutResult> {
-    const { flags } = await this.parse(ProdlyCheckout);
+    const { flags, raw } = await this.parse(ProdlyCheckout);
 
     const components = await readComponents(flags);
     const { componentsToDelete, destructiveChangesOrder } = await readDeletions(flags);
@@ -154,7 +154,7 @@ export default class ProdlyCheckout extends SfCommand<ProdlyCheckoutResult> {
           : undefined,
     };
 
-    return new DeploymentJob(messages, (line) => this.log(line)).start({
+    return new DeploymentJob(messages, (line) => this.log(line), typedControlOrg(raw)).start({
       org: flags['control-org'],
       path: '/checkout',
       body,

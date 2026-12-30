@@ -3,7 +3,7 @@ import { Flags, SfCommand } from '@salesforce/sf-plugins-core';
 import { CheckinRequest, JobStarted } from '../../api/types.js';
 import { DeploymentJob, NOTHING_STARTED } from '../../helpers/deployment-job.js';
 import { dataFields, leavesNothing, readComponents } from '../../helpers/request.js';
-import { controlOrgFlag } from '../../flags/control-org.js';
+import { controlOrgFlag, typedControlOrg } from '../../flags/control-org.js';
 import {
   branchFlag,
   dataFolderIdFlag,
@@ -54,7 +54,7 @@ export default class ProdlyCheckin extends SfCommand<ProdlyCheckinResult> {
   };
 
   public async run(): Promise<ProdlyCheckinResult> {
-    const { flags } = await this.parse(ProdlyCheckin);
+    const { flags, raw } = await this.parse(ProdlyCheckin);
 
     const components = await readComponents(flags);
     if (leavesNothing([flags.manifest], [components], flags)) {
@@ -73,7 +73,7 @@ export default class ProdlyCheckin extends SfCommand<ProdlyCheckinResult> {
       metadata: components ? { components } : undefined,
     };
 
-    return new DeploymentJob(messages, (line) => this.log(line)).start({
+    return new DeploymentJob(messages, (line) => this.log(line), typedControlOrg(raw)).start({
       org: flags['control-org'],
       path: '/checkin',
       body,
