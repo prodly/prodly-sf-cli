@@ -32,7 +32,7 @@ Deployment ID: %s
 
 # info.DeploymentResultId
 
-Deployment Result ID: %s
+Deployment result ID: %s
 
 # info.DeploymentResult
 
