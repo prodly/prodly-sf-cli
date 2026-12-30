@@ -119,7 +119,7 @@ describe('prodly get job', () => {
     expect(logged()).to.deep.equal([
       'Job job-1: COMPLETED',
       'Deployment ID: a0R5g00000AbCdEEAZ',
-      'Deployment Result ID: a0Q5g00000AbCdEEAZ',
+      'Deployment result ID: a0Q5g00000AbCdEEAZ',
     ]);
   });
 
@@ -165,7 +165,7 @@ describe('prodly get job', () => {
 
     expect(logged()).to.deep.equal([
       'Job job-1: COMPLETED',
-      'Deployment Result ID: a0Q5g00000AbCdEEAZ',
+      'Deployment result ID: a0Q5g00000AbCdEEAZ',
       'Deployment result: Finished / Failure',
       'Root data set not defined',
     ]);
