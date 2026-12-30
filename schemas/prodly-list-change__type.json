@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyListChangeTypeResult",
+  "definitions": {
+    "ProdlyListChangeTypeResult": {
+      "$ref": "#/definitions/ItemList%3CChangeType%3E"
+    },
+    "ItemList<ChangeType>": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ChangeType"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "ChangeType": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": ["string", "null"]
+        },
+        "environmentType": {
+          "type": ["string", "null"]
+        },
+        "durationDays": {
+          "type": ["number", "null"]
+        },
+        "features": {
+          "type": ["string", "null"]
+        },
+        "metadataRollbackOnFailure": {
+          "type": ["boolean", "null"]
+        },
+        "skipDataOnMetadataFailure": {
+          "type": ["boolean", "null"]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": ["string", "null"]
+                },
+                "name": {
+                  "type": ["string", "null"]
+                },
+                "url": {
+                  "type": ["string", "null"]
+                },
+                "type": {
+                  "type": ["string", "null"]
+                },
+                "isControl": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["orgId", "name", "url", "type", "isControl"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The managed instance the new org gets its metadata and data from."
+        },
+        "dataSet": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NamedRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deploymentPlan": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NamedRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadataFilter": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NamedRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "apexClass": {
+          "type": ["string", "null"]
+        },
+        "packageIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "environmentType",
+        "durationDays",
+        "features",
+        "metadataRollbackOnFailure",
+        "skipDataOnMetadataFailure",
+        "source",
+        "dataSet",
+        "deploymentPlan",
+        "metadataFilter",
+        "apexClass",
+        "packageIds"
+      ],
+      "additionalProperties": false
+    },
+    "NamedRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,5 +1,90 @@
 # Changelog
 
+## [2.1.0] - Unreleased
+
+`sf prodly deploy` and `sf prodly checkin` return on Prodly's public API, with the same conventions as the 2.0.0 commands. `prodly:manage` and `prodly:version` return as four commands that each do one thing, and `prodly:releases` and `prodly:change-types` as five. Every 1.x command now has a 2.x equivalent, except `prodly:manage --refresh`. Their 1.x command lines have to be updated; see "Migrating from 1.x" below.
+
+### Added
+
+- `sf prodly deploy` deploys a data set or a deployment plan, metadata components, or both, from the managed instance given by `--source-instance-id` to the one given by `--target-instance-id`. Both flags and `-n`/`--name` are required. It takes the same flags as `sf prodly checkout` for the notes, the data, the metadata, the tests, validation and events, including `-x`/`--manifest` and `-w`/`--wait`, with the same rules (`-e`/`--deactivate-events` only with `--data-set-id` or `--deployment-plan-id`), and like `sf prodly checkout` it prints the job ID and a link to the deployment result. It has no flags to delete metadata: Prodly deletes metadata only on a checkout. With `--json` it returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`, and `metadata` with `--wait`, as `sf prodly checkout` does.
+- `sf prodly checkin` commits a data set or a deployment plan, metadata components, or both, from the managed instance given by `-i`/`--instance-id` to a branch, with the commit message given by `--commit-message`. Both flags are required. It takes `-b`/`--branch`, `-z`/`--notes`, `--data-set-id`, `-p`/`--deployment-plan-id`, `-q`/`--filter`, `--data-folder-id`, `--metadata-folder-id`, `-m`/`--metadata` and `-x`/`--manifest`, prints the job ID and the link to the check-in's deployment result in Prodly, and with `--json` returns `{ "job": { "id", "status" }, "deploymentResultId", "deploymentResultUrl" }`. It has no `--wait`.
+- `sf prodly manage instance` starts a job that adds the org given by `-o`/`--target-org` to the control org's Prodly account under the name given by `--label`, and prints the job ID. With `--connection-id`, Prodly uses that existing connection. Without it, the command sends the org's ID, instance URL, username and type, and Prodly creates the connection; the org's access token is never sent. With `--json` it returns `{ "job": { "id", "status" } }`.
+- `sf prodly unmanage instance` removes the managed instance given by `-i`/`--instance-id`. As in 1.x, it asks you to type the instance ID to confirm. `--no-prompt` skips the question; without it, the command fails instead of waiting with `--json` or when no terminal is attached. With `--json` it returns `{ "instanceId", "unmanaged" }`.
+- `sf prodly link branch` starts a job that links the managed instance given by `-i`/`--instance-id` to `-s`/`--source-branch`, or with `--new-branch`, to a new branch created from `--source-branch`, and prints the job ID. With `--json` it returns `{ "job": { "id", "status" } }`.
+- `sf prodly unlink branch` removes the link between the managed instance given by `-i`/`--instance-id` and its branch. With `--json` it returns `{ "instanceId" }`.
+- `sf prodly list release` (alias `sf prodly list releases`) lists the releases of the control org's Prodly account with their name, ID, status, creation date and creator. With `--json` it returns `{ "items": [...] }`, with each release's description.
+- `sf prodly deploy release` starts the deployment of the release given by `-r`/`--release-id` to the managed instance given by `-i`/`--instance-id`, both required, and prints the ID of the release deployment. It takes `--validation` or `-e`/`--deactivate-events`, not both. The ID isn't a job ID: `sf prodly get job` can't follow the release deployment, and the command has no `--wait`. With `--json` it returns `{ "id" }`.
+- `sf prodly list change-type` (alias `sf prodly list change-types`) lists the change types of the control org's Prodly account with their name, ID, environment type, source instance and duration. With `--json` it returns `{ "items": [...] }`, with every field of each change type.
+- `sf prodly get change-type` prints the change type given by `--change-type-id`: its environment type, source instance, packages, scratch org features, metadata filter, data set, deployment plan and duration. With `--json` it returns the change type.
+- `sf prodly create scratch-org` starts a job that creates a scratch org from the change type given by `--change-type-id`, with the name given by `-n`/`--name` and the admin user's email address given by `--admin-email`, all required, and prints the job ID. Salesforce chooses the scratch org's username; once the job has finished, `sf prodly get job` prints it and the org's URL. With `--json` it returns `{ "job": { "id", "status" } }`.
+- On `sf prodly deploy` and `sf prodly checkin`, a manifest that lists no components, with no data set or deployment plan, starts no job: the command prints "Nothing to deploy" or "Nothing to check in", exits with 0, and `.result.job` is null.
+
+### Migrating from 1.x
+
+`sf prodly deploy` no longer manages an org: both instances must already be managed, and `--source-instance-id` and `--target-instance-id` are required. 1.x took the control org as the source and the `--target-org` org as the destination when they were left out. `sf prodly checkin` requires `--instance-id`; 1.x took the instance of the `--target-org` org. Data sets and deployment plans are given by record ID only, and `--json` returns the job ID at `.result.job.id` instead of `.result.jobId`.
+
+| 1.x                                                                            | 2.1.0                                                           |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `-v`/`--target-dev-hub <control-org>`                                          | `-c`/`--control-org <control-org>`                              |
+| `-o`/`--target-org`                                                            | Removed, except on `sf prodly manage instance`                  |
+| deploy `-s`/`--source`                                                         | `--source-instance-id` (find it with `sf prodly list instance`) |
+| deploy `-d`/`--destination`                                                    | `--target-instance-id` (find it with `sf prodly list instance`) |
+| deploy `-b`/`--label`                                                          | Removed                                                         |
+| deploy `-l`/`--simulation`                                                     | `--validation` (not with `--deployment-plan-id`)                |
+| deploy `-e`/`--deactivate`                                                     | `-e`/`--deactivate-events` (only with a data set or plan)       |
+| deploy `-r`/`--test-option`                                                    | `-l`/`--test-level`                                             |
+| deploy `-a`/`--apex-test-classes A,B`                                          | `-t`/`--tests A --tests B`                                      |
+| checkin `-i`/`--instance`                                                      | `-i`/`--instance-id`                                            |
+| checkin `-c`/`--comment`                                                       | `--commit-message`                                              |
+| checkin `-f`/`--data-folder`, `--metadata-folder`                              | `--data-folder-id`, `--metadata-folder-id`                      |
+| `-t`/`--dataset`                                                               | `--data-set-id`                                                 |
+| `-p`/`--plan`                                                                  | `-p`/`--deployment-plan-id`                                     |
+| `-m`/`--metadata-quick-select-components '[{"type":"ApexClass","ids":["A"]}]'` | `-m`/`--metadata ApexClass:A`, repeated per component           |
+
+`-n`/`--name`, `-b`/`--branch` on checkin, `-z`/`--notes`, `-q`/`--filter` and deploy's `--[no-]metadata-rollback-on-failure` (still true by default) are unchanged.
+
+`prodly:manage` is split into one command per mode. Instances and connections are given by ID only. `sf prodly manage instance` and `sf prodly link branch` start a job and don't wait for it: follow it with `sf prodly get job`.
+
+| 1.x                                           | 2.1.0                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `prodly:manage -m -o <org> -b <label>`        | `sf prodly manage instance --target-org <org> --label <label>`             |
+| `prodly:manage -m -n <connection name or ID>` | `sf prodly manage instance --connection-id <connection ID>`                |
+| `prodly:manage -m -s`, `-c`/`--comment`       | `sf prodly link branch` once the instance is managed; the comment is gone  |
+| `prodly:manage -x -i <instance>`              | `sf prodly unmanage instance --instance-id <instance>`                     |
+| `prodly:manage -x -n <connection>`            | `sf prodly unmanage instance --instance-id` (find it with `list instance`) |
+| `prodly:manage -r`                            | Removed                                                                    |
+
+`prodly:version` is now `sf prodly link branch` and `sf prodly unlink branch`. Both require `-i`/`--instance-id`; 1.x took the instance of the `--target-org` org when it was left out.
+
+| 1.x                                          | 2.1.0                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `prodly:version -s <branch>`                 | `sf prodly link branch --source-branch <branch>`                           |
+| `prodly:version -s <branch> -b <new branch>` | `sf prodly link branch --source-branch <branch> --new-branch <new branch>` |
+| `prodly:version -x`                          | `sf prodly unlink branch`                                                  |
+| `prodly:version -i <instance>`               | `-i`/`--instance-id <instance>`                                            |
+| `prodly:version -o`/`--target-org`           | Removed                                                                    |
+
+`prodly:releases` and `prodly:change-types` are split into one command per mode. Releases, instances and change types are given by ID only.
+
+| 1.x                                                               | 2.1.0                                                                                                                                                       |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prodly:releases -l`                                              | `sf prodly list release`                                                                                                                                    |
+| `prodly:releases -d -r <release> -i <instance>`                   | `sf prodly deploy release --release-id <release> --instance-id <instance>`                                                                                  |
+| `prodly:releases -n`/`--validation`                               | `--validation`                                                                                                                                              |
+| `prodly:releases -a`/`--deactivate-all-events`                    | `-e`/`--deactivate-events` (not with `--validation`)                                                                                                        |
+| `prodly:change-types -l`                                          | `sf prodly list change-type`                                                                                                                                |
+| `prodly:change-types -l -t <change type>`                         | `sf prodly get change-type --change-type-id <change type>`                                                                                                  |
+| `prodly:change-types -c -t <change type> -n <name> -u <username>` | `sf prodly create scratch-org --change-type-id <change type> --name <name> --admin-email <email>` (1.x already used `-u` as the admin user's email address) |
+
+With `--json`, `sf prodly deploy release` returns the release deployment's ID at `.result.id` instead of `.result.jobId`, and `sf prodly create scratch-org` returns the job ID at `.result.job.id` instead of `.result.jobId`. `sf prodly list release` returns `.result.items[]` with `id`, `name`, `description`, `status`, `createdAt` and `createdBy` instead of the release records' Salesforce fields. `sf prodly list change-type` returns `.result.items[]` instead of a bare array, and both change type commands rename these fields:
+
+| 1.x                        | 2.1.0                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `generatedEnvironmentType` | `environmentType`                                                                                    |
+| `managedEnvironment`       | `source`, with `name`, `orgId`, `url`, `type` and `isControl`, and without the managed instance's ID |
+| `dataset`                  | `dataSet`                                                                                            |
+| `salesforcePackageIds`     | `packageIds`                                                                                         |
+
 ## [2.0.0] - Unreleased
 
 2.0.0 is a breaking release. The commands now call Prodly's public API at `https://app-web.prodly.co` instead of the Prodly managed package's Apex REST endpoints, and they follow the Salesforce CLI's command and flag conventions. Scripts written for 1.x have to be updated; see "Migrating from 1.x" below. To keep using a removed command, stay on 1.8.0.
@@ -40,6 +125,8 @@
 | `sf prodly:jobs -j <id> -v <control-org>`                                                   | `sf prodly get job --job-id <id> --control-org <control-org>`        |
 | `sf prodly:manage --list -v <control-org>`                                                  | `sf prodly list instance --control-org <control-org>`                |
 | `sf prodly:branch-folders -l -v <control-org>`                                              | `sf prodly list branch-folder --control-org <control-org>`           |
+| `sf prodly:manage --list -p`/`--print`                                                      | `sf prodly list instance`, which always prints a table               |
+| `--api-version`                                                                             | Removed                                                              |
 | `-v`/`--target-dev-hub <control-org>`                                                       | `-c`/`--control-org <control-org>`                                   |
 | checkout `-o`/`--target-org <destination>`                                                  | `-i`/`--instance-id <id>` (find it with `sf prodly list instance`)   |
 | checkout `-i`/`--instance`                                                                  | `-i`/`--instance-id`                                                 |

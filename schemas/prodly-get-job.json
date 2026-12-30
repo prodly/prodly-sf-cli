@@ -47,7 +47,7 @@
               "type": "null"
             }
           ],
-          "description": "The metadata part of a checkout. Null for other operations, data-only checkouts, and until Prodly has a record."
+          "description": "The metadata part of a checkout, deployment or check-in. Null for other operations, runs without metadata, and until Prodly has a record."
         },
         "deploymentResult": {
           "anyOf": [

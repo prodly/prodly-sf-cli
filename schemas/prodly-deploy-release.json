@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyDeployReleaseResult",
+  "definitions": {
+    "ProdlyDeployReleaseResult": {
+      "$ref": "#/definitions/ReleaseDeploymentStarted"
+    },
+    "ReleaseDeploymentStarted": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "description": "The ID of the release deployment, which is not a job ID."
+    }
+  }
+}

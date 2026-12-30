@@ -64,6 +64,53 @@ describe('prodly get job', () => {
     expect(logged()).to.deep.equal(['Job job-1: ABORTED', 'The branch release/12 does not exist']);
   });
 
+  describe('a scratch org job', () => {
+    const SCRATCH_ORG = {
+      scratchOrgUsername: 'test-abc123@example.com',
+      scratchOrgLoginUrl: 'https://example-scratch.scratch.my.salesforce.com',
+    };
+    const run = (): Promise<unknown> => ProdlyGetJob.run(['--control-org', controlOrg.username, '--job-id', 'job-1']);
+
+    it("prints the new scratch org's username and URL, one line each, and returns the job unchanged", async () => {
+      const job = { ...JOB, operation: 'NEW_SCRATCH_ORG', result: SCRATCH_ORG };
+      requestStub.resolves(job);
+
+      const result = await run();
+
+      expect(logged()).to.deep.equal([
+        'Job job-1: COMPLETED',
+        'Scratch org username: test-abc123@example.com',
+        'Scratch org URL: https://example-scratch.scratch.my.salesforce.com',
+      ]);
+      expect(result).to.deep.equal(job);
+    });
+
+    it('prints only what the result has', async () => {
+      requestStub.resolves({ ...JOB, result: { scratchOrgUsername: SCRATCH_ORG.scratchOrgUsername } });
+
+      await run();
+
+      expect(logged()).to.deep.equal(['Job job-1: COMPLETED', 'Scratch org username: test-abc123@example.com']);
+    });
+
+    it('prints nothing more while the job has no result', async () => {
+      requestStub.resolves({ ...JOB, operation: 'NEW_SCRATCH_ORG', status: 'STARTED', result: null });
+
+      await run();
+
+      expect(logged()).to.deep.equal(['Job job-1: STARTED']);
+    });
+
+    it('prints nothing else from the result', async () => {
+      requestStub.resolves({ ...JOB, result: { ...SCRATCH_ORG, scratchOrgPassword: 'hunter2', deployed: 3 } });
+
+      await run();
+
+      expect(logged().join('\n')).not.to.include('hunter2');
+      expect(logged()).to.have.length(3);
+    });
+  });
+
   it('prints the deployment and deployment result IDs once the job has them', async () => {
     requestStub.resolves({ ...JOB, deploymentId: 'a0R5g00000AbCdEEAZ', deploymentResultId: 'a0Q5g00000AbCdEEAZ' });
 

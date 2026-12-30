@@ -35,6 +35,11 @@ export default class ProdlyGetJob extends SfCommand<ProdlyGetJobResult> {
 
     this.log(messages.getMessage('info.JobStatus', [job.id, job.status]));
     if (job.error) this.log(job.error);
+    const { scratchOrgUsername, scratchOrgLoginUrl } = job.result ?? {};
+    if (typeof scratchOrgUsername === 'string')
+      this.log(messages.getMessage('info.ScratchOrgUsername', [scratchOrgUsername]));
+    if (typeof scratchOrgLoginUrl === 'string')
+      this.log(messages.getMessage('info.ScratchOrgUrl', [scratchOrgLoginUrl]));
     if (job.deploymentId) this.log(messages.getMessage('info.DeploymentId', [job.deploymentId]));
     if (job.deploymentResultId) this.log(messages.getMessage('info.DeploymentResultId', [job.deploymentResultId]));
     const { status, result, error } = job.deploymentResult ?? {};

@@ -4,7 +4,7 @@ Get the status of a Prodly job.
 
 # description
 
-Prints the job's status, its error when it has one, the IDs of its Deployment and Deployment Result records once Prodly has created them, the status and result of the whole deployment, and the Apex tests that failed in its metadata deployment or validation. The status is usually QUEUED, STARTED, COMPLETED, ABORTED or STOPPED, and the last three are end states; Prodly can add other statuses later. A COMPLETED job isn't necessarily successful, and its data may still be deploying: the deployment result tells whether the whole deployment, metadata and data, has finished and how it ended. With --json the command returns the whole job.
+Prints the job's status, its error when it has one, the username and URL of the scratch org a "prodly create scratch-org" job created, the IDs of its Deployment and Deployment Result records once Prodly has created them, the status and result of the whole deployment, and the Apex tests that failed in its metadata deployment or validation. The status is usually QUEUED, STARTED, COMPLETED, ABORTED or STOPPED, and the last three are end states; Prodly can add other statuses later. A COMPLETED job isn't necessarily successful, and its data may still be deploying: the deployment result tells whether the whole deployment, metadata and data, has finished and how it ended. With --json the command returns the whole job.
 
 Job IDs come from the commands that start a job, such as "prodly checkout".
 
@@ -37,3 +37,11 @@ Deployment result ID: %s
 # info.DeploymentResult
 
 Deployment result: %s
+
+# info.ScratchOrgUsername
+
+Scratch org username: %s
+
+# info.ScratchOrgUrl
+
+Scratch org URL: %s
