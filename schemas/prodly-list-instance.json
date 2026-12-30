@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyListInstanceResult",
+  "definitions": {
+    "ProdlyListInstanceResult": {
+      "$ref": "#/definitions/ItemList%3CInstance%3E"
+    },
+    "ItemList<Instance>": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Instance"
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "Instance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": ["string", "null"]
+        },
+        "type": {
+          "type": ["string", "null"]
+        },
+        "connectionId": {
+          "type": ["string", "null"]
+        },
+        "isControl": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "orgId", "name", "url", "type", "connectionId", "isControl"],
+      "additionalProperties": false
+    }
+  }
+}

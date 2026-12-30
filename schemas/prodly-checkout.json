@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyCheckoutResult",
+  "definitions": {
+    "ProdlyCheckoutResult": {
+      "type": "object",
+      "properties": {
+        "job": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/definitions/JobStatus"
+                }
+              },
+              "required": ["id", "status"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when the manifest files left nothing to deploy and no checkout was started."
+        },
+        "deploymentResultId": {
+          "type": ["string", "null"]
+        },
+        "deploymentResultUrl": {
+          "type": ["string", "null"]
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/JobMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only with --wait, when the checkout deploys metadata."
+        }
+      },
+      "required": ["job", "deploymentResultId", "deploymentResultUrl"],
+      "additionalProperties": false
+    },
+    "JobStatus": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "enum": ["QUEUED", "STARTED", "COMPLETED", "ABORTED", "STOPPED"]
+        }
+      ]
+    },
+    "JobMetadata": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": ["string", "null"]
+        },
+        "result": {
+          "type": ["string", "null"],
+          "description": "Success when the deployment or validation succeeded."
+        },
+        "error": {
+          "type": ["string", "null"]
+        },
+        "validationId": {
+          "type": ["string", "null"]
+        },
+        "salesforceDeploymentId": {
+          "type": ["string", "null"]
+        },
+        "testsFailed": {
+          "type": ["number", "null"],
+          "description": "Number of Apex tests that failed."
+        },
+        "failedTests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FailedTest"
+          },
+          "description": "Up to 10 of the Apex tests that failed. Prodly saves them a moment after the result."
+        }
+      },
+      "required": ["status", "result", "error", "validationId", "salesforceDeploymentId"],
+      "additionalProperties": false
+    },
+    "FailedTest": {
+      "type": "object",
+      "properties": {
+        "className": {
+          "type": "string"
+        },
+        "methodName": {
+          "type": "string"
+        },
+        "message": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["className", "methodName", "message"],
+      "additionalProperties": false
+    }
+  }
+}

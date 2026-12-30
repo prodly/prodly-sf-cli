@@ -1,0 +1,171 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ProdlyGetJobResult",
+  "definitions": {
+    "ProdlyGetJobResult": {
+      "$ref": "#/definitions/Job"
+    },
+    "Job": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/JobStatus"
+        },
+        "orgId": {
+          "type": ["string", "null"]
+        },
+        "startedAt": {
+          "type": ["string", "null"]
+        },
+        "finishedAt": {
+          "type": ["string", "null"]
+        },
+        "error": {
+          "type": ["string", "null"]
+        },
+        "deploymentId": {
+          "type": ["string", "null"]
+        },
+        "deploymentResultId": {
+          "type": ["string", "null"]
+        },
+        "deploymentResultUrl": {
+          "type": ["string", "null"]
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/JobMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The metadata part of a checkout. Null for other operations, data-only checkouts, and until Prodly has a record."
+        },
+        "deploymentResult": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DeploymentResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The outcome of the whole deployment, metadata and data. Null until Prodly has a Deployment Result record."
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "status",
+        "orgId",
+        "startedAt",
+        "finishedAt",
+        "error",
+        "deploymentId",
+        "deploymentResultId",
+        "deploymentResultUrl",
+        "metadata",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "JobStatus": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "enum": ["QUEUED", "STARTED", "COMPLETED", "ABORTED", "STOPPED"]
+        }
+      ]
+    },
+    "JobMetadata": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": ["string", "null"]
+        },
+        "result": {
+          "type": ["string", "null"],
+          "description": "Success when the deployment or validation succeeded."
+        },
+        "error": {
+          "type": ["string", "null"]
+        },
+        "validationId": {
+          "type": ["string", "null"]
+        },
+        "salesforceDeploymentId": {
+          "type": ["string", "null"]
+        },
+        "testsFailed": {
+          "type": ["number", "null"],
+          "description": "Number of Apex tests that failed."
+        },
+        "failedTests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/FailedTest"
+          },
+          "description": "Up to 10 of the Apex tests that failed. Prodly saves them a moment after the result."
+        }
+      },
+      "required": ["status", "result", "error", "validationId", "salesforceDeploymentId"],
+      "additionalProperties": false
+    },
+    "FailedTest": {
+      "type": "object",
+      "properties": {
+        "className": {
+          "type": "string"
+        },
+        "methodName": {
+          "type": "string"
+        },
+        "message": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["className", "methodName", "message"],
+      "additionalProperties": false
+    },
+    "DeploymentResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": ["string", "null"],
+          "description": "Such as Started or Finished."
+        },
+        "result": {
+          "type": ["string", "null"],
+          "description": "Such as Success, Failure or SucceededPartial."
+        },
+        "error": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["status", "result", "error"],
+      "additionalProperties": false
+    }
+  }
+}
